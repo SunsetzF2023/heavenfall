@@ -1,45 +1,128 @@
-body{background:#14110f;color:#e8e0d0;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;padding:12px;line-height:1.6}
-#app{max-width:900px;margin:0 auto}
-h1,h2,h3{margin:.4em 0;color:#f0c674}
-button{background:#2a241f;color:#e8e0d0;border:1px solid #6b5a45;border-radius:6px;padding:6px 10px;margin:3px;cursor:pointer;font:inherit}
-button:hover:not(:disabled){background:#3b3229;border-color:#f0c674}
+:root{--gold:#f0c674;--ink:#14110f;--panel:#1b1714;--line:#3d342b;--txt:#e8e0d0;--dim:#8a7d6b;
+  --wu:#e06c75;--shen:#98c379;--tong:#61afef;--tu:#56b6c2;--fan:#c678dd;--bing:#e5c07b;--za:#7f7a72}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% -10%,#2a2018 0,#14110f 55%) fixed,#14110f;color:var(--txt);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;padding:12px;line-height:1.6}
+#app{max-width:1100px;margin:0 auto}
+h1,h2,h3{margin:.4em 0;color:var(--gold);letter-spacing:.06em}
+h1{font-size:1.5em;font-weight:400;text-align:center;color:#d8ccb6;letter-spacing:.5em;text-indent:.5em;margin:.2em 0}
+h2{border-bottom:1px solid var(--line);padding-bottom:4px;background:linear-gradient(90deg,rgba(240,198,116,.12),transparent 60%)}
+button{background:linear-gradient(#2e2721,#231e19);color:var(--txt);border:1px solid #6b5a45;border-radius:8px;padding:7px 14px;margin:3px;cursor:pointer;font:inherit;transition:border-color .12s,transform .08s,background .12s}
+button:hover:not(:disabled){background:linear-gradient(#40362b,#2d251d);border-color:var(--gold)}
+button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.4;cursor:default}
-.card{display:inline-block;vertical-align:top;width:190px;min-height:84px;text-align:left;white-space:normal}
-.card .t{font-size:.82em;color:#b9a88f}
-.card .n{font-weight:bold}
-.page{display:inline-block;vertical-align:top;width:250px;min-height:90px;text-align:left}
-.box{border:1px solid #3d342b;border-radius:8px;padding:8px 12px;margin:8px 0;background:#1b1714}
-.log{font-size:.9em;color:#c9bca6;max-height:280px;overflow:auto;white-space:pre-wrap}
+button.primary{background:linear-gradient(#8a5a26,#6a4318);border-color:var(--gold);color:#fff3d6;font-weight:700;padding:9px 22px}
+button.primary:hover:not(:disabled){background:linear-gradient(#a06c30,#7c4f1e)}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:linear-gradient(#1d1814,#171310);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.opts button{display:block;width:100%;margin:5px 0;text-align:left;padding:10px 14px}
+.dim{color:var(--dim);font-size:.9em}
+.say{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0;color:#d8ccb6;background:linear-gradient(90deg,rgba(240,198,116,.07),transparent)}
 .hp{color:#e06c75}.qi{color:#61afef}.ap{color:#e5c07b}.hen{color:#c678dd}.arm{color:#98c379}.gold{color:#e5c07b}
-.dim{color:#8a7d6b;font-size:.9em}
-.cref{color:#f0c674;border-bottom:1px dashed #6b5a45;cursor:help}
-.ctip{display:none;position:fixed;z-index:30;width:230px;padding:8px 10px;border:1px solid #f0c674;border-radius:8px;background:#241d16;box-shadow:0 4px 18px rgba(0,0,0,.65);font-size:.85em;pointer-events:none;white-space:normal}
-.ctip .n{font-weight:bold;color:#f0c674}
-.ctip .t{font-size:.8em;color:#b9a88f}
+
+/* ---- 頂部狀態列 ---- */
+.sbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(20,16,13,.94);backdrop-filter:blur(4px);font-size:.88em}
+.sbar .who{font-weight:700;color:var(--gold);margin-right:6px}
+.pill{display:inline-block;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:#120f0c;white-space:nowrap}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:0 8px;border:1px solid #5a4a38;border-radius:6px;background:#241c15;font-size:.8em;color:#d8ccb6}
+
+/* ---- 卡牌 ---- */
+.card{position:relative;display:inline-flex;flex-direction:column;vertical-align:top;width:178px;min-height:132px;margin:5px;padding:8px 10px;text-align:left;white-space:normal;border-radius:10px;
+  background:linear-gradient(170deg,#2d251d,#1d1712);border:1px solid #5a4a38;border-top:4px solid var(--tc,#6b5a45);transition:transform .12s,box-shadow .12s}
+.card:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 0 1px var(--tc,var(--gold));background:linear-gradient(170deg,#352b21,#241c15)}
+.card.t-武技{--tc:var(--wu)}.card.t-身法{--tc:var(--shen)}.card.t-神通{--tc:var(--tong)}.card.t-吐納{--tc:var(--tu)}.card.t-反制{--tc:var(--fan)}.card.t-兵器{--tc:var(--bing)}.card.t-雜念{--tc:var(--za)}
+.card .chead{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.card .n{font-weight:700;font-size:1.02em}
+.card .cost{font-size:.72em;padding:0 7px;border:1px solid var(--tc);border-radius:10px;background:#0f0c0a;color:#f4ead4;white-space:nowrap}
+.card .ctype{font-size:.74em;color:var(--tc);letter-spacing:.08em;margin-top:1px}
+.card .ctext{font-size:.85em;color:#d8ccb6;margin-top:5px;flex:1}
+.card .tag{font-size:.74em;color:var(--gold);margin-bottom:2px}
+.card.s2{border-color:#8a7650}
+.card.s3{border-color:var(--gold);box-shadow:0 0 12px rgba(240,198,116,.3)}
+.card.up .n{color:var(--gold)}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding-top:6px}
+.hand .card:not(:disabled){box-shadow:0 0 0 1px var(--tc)}
+.hand .card:disabled{filter:grayscale(.55) brightness(.75)}
+
+/* ---- 書頁地圖 ---- */
+.pages{display:flex;flex-wrap:wrap;gap:12px}
+.page{flex:1 1 230px;max-width:340px;min-height:104px;padding:12px 14px;text-align:left;border-radius:12px;border:1px solid #5a4a38;border-left:6px solid var(--kc,#6b5a45);
+  background:linear-gradient(160deg,#2b231c,#1c1611)}
+.page:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.page .kind{font-size:.78em;letter-spacing:.12em;color:var(--kc,var(--dim))}
+.page .n{font-weight:700;font-size:1.1em;margin:2px 0 4px}
+.page[data-kind="戰鬥"]{--kc:#e06c75}.page[data-kind="精英"]{--kc:#c678dd}.page[data-kind="首領"]{--kc:#ff8a2a;box-shadow:0 0 14px rgba(255,138,42,.3)}
+.page[data-kind="商店"],.page[data-kind="賭局"]{--kc:#e5c07b}.page[data-kind="設施"]{--kc:#56b6c2}.page[data-kind="人物"],.page[data-kind="劇情"]{--kc:#61afef}
+.page[data-kind="寶物"],.page[data-kind="奇遇"]{--kc:#98c379}.page[data-kind="流派"]{--kc:#f0c674}.page[data-kind="岔路"]{--kc:#8a7d6b}
+
+/* ---- 戰鬥畫面 ---- */
+.battle{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.unit{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:linear-gradient(#1f1915,#171310)}
+.unit.foe{border-color:#6b3a3e;background:linear-gradient(#26181a,#171110)}
+.unit.foe.elite{border-color:#8a4fa0}.unit.foe.boss{border-color:#ff8a2a;box-shadow:0 0 18px rgba(255,138,42,.25)}
+.unit .uhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.unit .uname{font-size:1.15em;font-weight:700;color:var(--gold)}
+.unit.foe .uname{color:#f2a0a6}
+.utag{font-size:.75em;padding:0 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px}
+.hpbar{position:relative;height:20px;margin:6px 0;border-radius:10px;background:#0f0c0a;border:1px solid #4a3d31;overflow:hidden}
+.hpbar .fill{height:100%;background:linear-gradient(90deg,#b8434d,#e06c75);transition:width .35s}
+.hpbar .fill.me{background:linear-gradient(90deg,#4f8f4a,#98c379)}
+.hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:.8em;font-weight:700;text-shadow:0 1px 2px #000}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
 .hback{display:inline-block;width:12px;height:17px;margin-right:2px;border:1px solid #6b5a45;border-radius:2px;background:repeating-linear-gradient(45deg,#2a211a 0 4px,#221a14 4px 8px);vertical-align:-4px}
-.bar span{margin-right:14px}
-.say{border-left:3px solid #6b5a45;padding-left:10px;margin:8px 0}
+.ctrl{position:sticky;bottom:8px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:rgba(20,16,13,.92);backdrop-filter:blur(4px)}
+.side{position:sticky;top:56px}
+.log{font-size:.88em;color:#c9bca6;max-height:560px;overflow:auto;white-space:pre-wrap}
+.log div{padding:1px 0;border-bottom:1px dotted #2a231c}
+.cref{color:var(--gold);border-bottom:1px dashed #6b5a45;cursor:help}
+.ctip{display:none;position:fixed;z-index:30;width:230px;padding:8px 10px;border:1px solid var(--gold);border-radius:8px;background:#241d16;box-shadow:0 4px 18px rgba(0,0,0,.65);font-size:.85em;pointer-events:none;white-space:normal}
+.ctip .n{font-weight:bold;color:var(--gold)}
+.ctip .t{font-size:.8em;color:#b9a88f}
+@media (max-width:860px){.battle{grid-template-columns:1fr}.side{position:static}.log{max-height:220px}.card{width:calc(50% - 12px)}}
+
+/* ---- 出牌動畫 ---- */
 .stage{position:fixed;left:0;right:0;top:28%;display:grid;justify-content:center;pointer-events:none;z-index:10}
-.fcard{grid-area:1/1;position:relative;width:200px;min-height:120px;padding:10px 12px;border-radius:10px;background:#2a211a;border:2px solid #f0c674;box-shadow:0 0 24px rgba(240,198,116,.45);animation:fin .25s ease-out}
+.fcard{grid-area:1/1;position:relative;width:200px;min-height:120px;padding:10px 12px;border-radius:10px;background:#2a211a;border:2px solid var(--gold);box-shadow:0 0 24px rgba(240,198,116,.45);animation:fin .25s ease-out}
 .fcard.foe{border-color:#e06c75;box-shadow:0 0 24px rgba(224,108,117,.5)}
 .fcard.back{background:repeating-linear-gradient(45deg,#2a211a 0 8px,#221a14 8px 16px)}
-.fcard .who{font-size:.78em;color:#b9a88f}.fcard .n{font-weight:bold;font-size:1.15em;color:#f0c674}.fcard .t{font-size:.82em;color:#b9a88f}
+.fcard .who{font-size:.78em;color:#b9a88f}.fcard .n{font-weight:bold;font-size:1.15em;color:var(--gold)}.fcard .t{font-size:.82em;color:#b9a88f}
 .fcard.ash{animation:burn .9s ease-in forwards}
 .ashp{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffb35c;box-shadow:0 0 6px #ff8a2a;opacity:0;animation:fly 1s ease-out forwards}
 @keyframes fin{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes burn{0%{filter:none}35%{filter:sepia(1) saturate(3) brightness(1.3);box-shadow:0 0 30px #ff8a2a}100%{filter:grayscale(1) brightness(.3) blur(3px);opacity:0;transform:translateY(-24px) scale(1.04)}}
 @keyframes fly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3);background:#555}}
+
 /* ---- 戰利品盲盒 ---- */
 .lootstage{position:fixed;left:0;right:0;top:16%;display:grid;justify-content:center;pointer-events:none;z-index:10}
 .lootfly{grid-area:1/1;width:46px;height:64px;border-radius:6px;background:repeating-linear-gradient(45deg,#2a211a 0 6px,#221a14 6px 12px);border:1px solid #6b5a45;animation:flyin .75s ease-in forwards;opacity:0}
-.lootbox{grid-area:1/1;width:120px;height:120px;border:3px solid #f0c674;border-radius:12px;background:linear-gradient(160deg,#3a2c1c,#241a10);display:grid;place-items:center;font-size:30px;color:#f0c674;box-shadow:0 0 20px rgba(240,198,116,.25);pointer-events:auto;cursor:pointer;user-select:none}
+.lootbox{grid-area:1/1;width:120px;height:120px;border:3px solid var(--gold);border-radius:12px;background:linear-gradient(160deg,#3a2c1c,#241a10);display:grid;place-items:center;font-size:30px;color:var(--gold);box-shadow:0 0 20px rgba(240,198,116,.25);pointer-events:auto;cursor:pointer;user-select:none}
 .lootbox.ready{animation:boxpulse 1.1s ease-in-out infinite}
 .lootbox.shake{animation:boxshake .9s ease-in-out,boxglow .9s ease-in-out}
 .lootbox.boom{animation:lootboom .45s ease-in forwards}
-.fcard.reveal{pointer-events:none;animation:revealspin 1s ease-out;box-shadow:0 0 46px rgba(240,198,116,.85)}
+.lootrow{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:18px 0 10px;perspective:900px}
+.lootcard{position:relative;width:210px;min-height:140px;padding:10px 12px;text-align:left;border-radius:12px;background:linear-gradient(170deg,#32281f,#211a14);border:2px solid var(--tc,var(--gold));box-shadow:0 0 36px rgba(240,198,116,.55);animation:revealspin 1s ease-out backwards;animation-delay:var(--d,0s)}
+.lootcard:hover:not(:disabled){transform:translateY(-6px) scale(1.04);box-shadow:0 0 50px rgba(255,200,100,.9)}
+.lootcard .who{font-size:.78em;color:#b9a88f}.lootcard .n{font-weight:700;font-size:1.15em;color:var(--gold)}.lootcard .t{font-size:.82em;color:var(--tc,#b9a88f)}
+.lootcard.t-武技{--tc:var(--wu)}.lootcard.t-身法{--tc:var(--shen)}.lootcard.t-神通{--tc:var(--tong)}.lootcard.t-吐納{--tc:var(--tu)}.lootcard.t-反制{--tc:var(--fan)}.lootcard.t-兵器{--tc:var(--bing)}
 @keyframes boxpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 34px rgba(240,198,116,.6)}}
 @keyframes boxshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-6deg) translateX(-6px)}30%{transform:rotate(6deg) translateX(6px)}45%{transform:rotate(-8deg)}60%{transform:rotate(8deg) translateY(-4px)}75%{transform:rotate(-4deg)}}
 @keyframes boxglow{0%{box-shadow:0 0 20px rgba(240,198,116,.25)}50%{box-shadow:0 0 60px rgba(255,180,80,.95)}100%{box-shadow:0 0 20px rgba(240,198,116,.25)}}
 @keyframes flyin{from{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1)}to{opacity:0;transform:translate(0,0) scale(.2)}}
 @keyframes lootboom{0%{transform:scale(1)}45%{transform:scale(1.25);filter:brightness(2.4)}100%{transform:scale(0);opacity:0}}
 @keyframes revealspin{0%{transform:rotateY(720deg) scale(.2);opacity:0}60%{opacity:1}100%{transform:rotateY(0) scale(1)}}
+
+/* ---- 標題頁 ---- */
+.title{text-align:center;margin:28px 0 14px}
+.title .sub{color:var(--dim);font-size:.85em;letter-spacing:.3em;text-indent:.3em;margin-top:2px}
+.title::after{content:"";display:block;width:56px;height:1px;margin:14px auto 0;background:#5a4a38}
+.prologue{max-width:640px;margin:0 auto 16px}
+.prologue .say{border-left-color:#5a4a38;background:none;color:#b9ad97}
+.center{text-align:center}
+.chars{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}
+.charcard{width:230px;padding:16px 14px;text-align:center;border-radius:12px;border:1px solid #4a3d31;background:linear-gradient(#211b16,#181310)}
+.charcard:hover:not(:disabled){border-color:#a08a62;background:linear-gradient(#2a221b,#1d1712);transform:translateY(-2px)}
+.charcard .cn{font-size:1.3em;letter-spacing:.3em;text-indent:.3em;color:#e8e0d0}
+.charcard .cr{font-size:.8em;color:var(--dim);margin:2px 0 8px}
+.charcard .cl{font-size:.85em;color:#b9ad97}
+.fold{max-width:640px;margin:8px auto;color:var(--dim);font-size:.9em}
+.fold summary{cursor:pointer;padding:4px 0}
+.fold summary:hover{color:#b9ad97}
+.ver{margin-top:20px;font-size:.78em}

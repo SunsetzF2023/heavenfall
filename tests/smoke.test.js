@@ -2,7 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS, COMMON_POOL, cost, schoolPool } from '../src/cards/index.js';
 import { ENEMIES } from '../src/enemies.js';
-import { PAGES } from '../src/map.js';
+import { CITY_DECK, PAGES } from '../src/map.js';
+import { EVENTS } from '../src/events.js';
+import { EVENTS2 } from '../src/events2.js';
+import { CH2_POOL, RARE_POOL } from '../src/cards/index.js';
+import { PERKS, growthOptions, gearPool } from '../src/growth.js';
+import { setG } from '../src/state.js';
 import { SCHOOLS, SKILLS } from '../src/schools.js';
 
 describe('cards', () => {
@@ -57,8 +62,33 @@ describe('pages', () => {
       expect(p.desc, key).toBeTruthy();
     }
   });
-  it('sticky 頁為村口與武道大比', () => {
+  it('sticky 頁為村口、黑風寨與擂台', () => {
     const sticky = Object.keys(PAGES).filter(k => PAGES[k].sticky).sort();
-    expect(sticky).toEqual(['finale', 'gate']);
+    expect(sticky).toEqual(['arena', 'finale', 'gate']);
+  });
+  it('第二章書頁都有定義', () => {
+    for (const k of CITY_DECK) expect(PAGES[k], k).toBeDefined();
+  });
+  it('第二章牌池與稀有池的牌都存在', () => {
+    for (const id of [...CH2_POOL, ...RARE_POOL]) expect(CARDS[id], id).toBeDefined();
+  });
+  it('戰後事件 key 都有對應函式', () => {
+    for (const [key, e] of Object.entries(ENEMIES)) if (e.after) expect(typeof (EVENTS[e.after] || EVENTS2[e.after]), key).toBe('function');
+  });
+});
+
+describe('growth', () => {
+  it('天賦有名稱與上限', () => {
+    for (const [k, p] of Object.entries(PERKS)) { expect(p.name, k).toBeTruthy(); expect(p.max, k).toBeGreaterThan(0); }
+  });
+  it('升級選項可用且有上限過濾', () => {
+    setG({ chapter: 2, baseQi: 4, apMax: 3, handSize: 6, equipSlots: 3, deck: [], perks: {}, gold: 0, equipped: [] });
+    const ts = growthOptions().map(o => o.t);
+    expect(ts.some(t => t.includes('基礎真氣'))).toBe(false);
+    expect(ts.some(t => t.includes('行動力上限'))).toBe(false);
+    expect(ts.some(t => t.includes('每回合多抽 1 張牌'))).toBe(false);
+    expect(ts.some(t => t.includes('兵器槽'))).toBe(false);
+    expect(ts.some(t => t.includes('大量銀兩'))).toBe(true);
+    expect(gearPool(2).length).toBeGreaterThan(5);
   });
 });

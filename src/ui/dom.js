@@ -4,7 +4,7 @@
 */
 import { B, G } from '../state.js';
 import { CFG } from '../config.js';
-import { CARDS, cname, costStr, stars } from '../cards/index.js';
+import { CARDS, cname, cost, costStr, stars } from '../cards/index.js';
 import { SCHOOLS } from '../schools.js';
 import { R } from '../utils.js';
 
@@ -26,25 +26,22 @@ export const btn = (label, fn, dis, cls) => h('button', { onclick: fn, disabled:
 export const para = (...t) => h('p', null, ...t);
 export const say = t => h('div', { cls: 'say' }, t);
 export function show(...nodes) { const app = $app(); app.innerHTML = ''; if (G) app.append(statusBar()); app.append(...nodes.flat(Infinity).filter(Boolean)); window.scrollTo(0, 0); }
+const pill = (txt, cls) => h('span', { cls: 'pill ' + (cls || '') }, txt);
 export function statusBar() {
   const sk = G.school ? SCHOOLS[G.school].name : '未入流';
-  return h('div', { cls: 'box bar' },
-    h('span', null, `${G.name}（${sk}）Lv${G.level}`),
-    h('span', { cls: 'hp' }, `生命 ${G.hp}/${G.maxHp}`),
-    h('span', { cls: 'qi' }, `基礎真氣 ${G.baseQi}`),
-    h('span', { cls: 'ap' }, `行動力 ${G.apMax}`),
-    h('span', null, `手牌 ${G.handSize}`),
-    h('span', { cls: 'gold' }, `銀兩 ${G.gold}`),
-    h('span', null, `經驗 ${G.exp}/${CFG.expTable[G.level] ?? '滿'}`),
-    h('span', null, `道心 ${G.dao}・武魄 ${G.wu}`),
-    h('span', null, `兵器槽 ${G.equipped.length}/${G.equipSlots}`));
+  return h('div', { cls: 'sbar' },
+    h('span', { cls: 'who' }, `${G.name}（${sk}）Lv${G.level}`),
+    pill(`生命 ${G.hp}/${G.maxHp}`, 'hp'), pill(`真氣 ${G.baseQi}`, 'qi'), pill(`行動力 ${G.apMax}`, 'ap'), pill(`手牌 ${G.handSize}`),
+    pill(`銀兩 ${G.gold}`, 'gold'), pill(`經驗 ${G.exp}/${CFG.expTable[G.level] ?? '滿'}`), pill(`道心 ${G.dao}・武魄 ${G.wu}`), pill(`兵器槽 ${G.equipped.length}/${G.equipSlots}`));
 }
 export function cardBox(ci, onclick, dis, prefix) {
-  const d = CARDS[ci.id];
-  return h('button', { cls: 'card', onclick, disabled: dis },
-    h('div', { cls: 'n' }, (prefix || '') + cname(ci)),
-    h('div', { cls: 't' }, `〔${d.type}${costStr(ci)}〕${stars(d)}`),
-    h('div', null, d.text(ci.up)));
+  const d = CARDS[ci.id], c = cost(d, ci.up, ci.free);
+  const costTxt = [c.ap ? `行動${c.ap}` : '', c.qi ? `真氣${c.qi}` : ''].filter(Boolean).join('・');
+  return h('button', { cls: `card t-${d.type} s${d.star || 0}${ci.up ? ' up' : ''}`, onclick, disabled: dis },
+    prefix ? h('div', { cls: 'tag' }, prefix) : null,
+    h('div', { cls: 'chead' }, h('span', { cls: 'n' }, cname(ci)), costTxt ? h('span', { cls: 'cost' }, costTxt) : null),
+    h('div', { cls: 'ctype' }, `${d.type}${d.star ? ' ' + stars(d) : ''}${ci.free ? '・免費' : ''}`),
+    h('div', { cls: 'ctext' }, d.text(ci.up)));
 }
 
 /* ---- 出牌動畫 ---- */

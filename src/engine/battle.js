@@ -26,18 +26,23 @@ export function startBattle(key, onWin) {
   const e = mkUnit({ name: d.name, maxHp: d.hp + hpBonus, hp: d.hp + hpBonus, apMax: d.ap, qi: d.qi, draw: d.draw + drawBonus, xihen: d.xihen });
   e.lv = d.lv + sl;
   e.deck = d.deck.map(id => inst(id));
-  setB({ p, e, def: d, key, turn: 0, log: [], phase: 'player', onWin, stolen: 0 });
+  G.deck.forEach(c => { c.free = false; });
+  setB({ p, e, def: d, key, turn: 0, eturn: 0, log: [], phase: 'player', onWin, stolen: 0, seized: [], bonusGold: 0 });
   log(`遭遇【${d.name}】（Lv${e.lv}）！`);
   if (sl > 0) {
     e.st.dmgScale = Math.floor(sl / 2);
     log(`對手也隨你的成長變強了（生命 +${hpBonus}${e.st.dmgScale ? `，傷害 +${e.st.dmgScale}` : ''}${drawBonus ? '，抽牌 +1' : ''}）`);
   }
+  if (d.onBattle) d.onBattle(e, p);
   if (d.intro) log(typeof d.intro === 'function' ? d.intro() : d.intro);
   for (const { ci, d: ed } of equippedList()) {
     if (ed.eq.turnStart) ed.eq.turnStart(ci.up);
     if (ed.eq.battleStart) ed.eq.battleStart(ci.up);
     if (ed.eq.apMaxMod) p.apMax = Math.max(0, p.apMax + ed.eq.apMaxMod(ci.up));
   }
+  const pk = G.perks || {};
+  if (pk.startArmor) armor(p, 3 * pk.startArmor);
+  if (pk.startQi) { p.qi += pk.startQi; log(`天賦：真氣 +${pk.startQi}`); }
   if (G.pendingTuohen) { G.pendingTuohen = false; log('拓痕生效'); addHen(e, 2, p); }
   if (G.pendingTiegu) { G.pendingTiegu = false; log('鐵骨生效'); armor(p, 8); }
   playerTurnStart();
@@ -53,6 +58,7 @@ function playerTurnStart() {
     else if (p.passive === 'fushan') { p.armor = Math.floor(p.armor * keepRatio()); if (p.armor) log(`山勢：保留 ${p.armor} 護甲`); }
     else p.armor = 0;
   }
+  if (G.perks && G.perks.turnArmor) armor(p, G.perks.turnArmor);
   p.st.fanzhen = 0; p.st.atkCount = 0; p.st.ninghen = 0; p.st.wuhen = 0; p.st.dmgUp = 0;
   if (p.st.shanhun) armor(p, 4 * p.st.shanhun);
   if (B.turn > 1) equipHook('turnStart');
@@ -60,15 +66,16 @@ function playerTurnStart() {
   if (p.st.apDown) { p.ap = Math.max(0, p.ap - p.st.apDown); log(`你被牽制，行動力 -${p.st.apDown}`); p.st.apDown = 0; }
   const keep = new Set(p.hand.concat(p.removed, p.traps.map(t => t.card)).map(c => c.uid));
   p.pile = shuffle(p.battleDeck.filter(c => !keep.has(c.uid)));
-  draw(p, G.handSize);
+  draw(p, G.handSize + (B.turn === 1 && G.perks ? G.perks.openDraw || 0 : 0));
   B.phase = 'player';
+  if (p.st.stunned) log('你眼前一黑，這回合什麼牌都打不出……');
 }
 export function playerPlay(i) {
   if (B.phase !== 'player') return;
   const p = B.p, ci = p.hand[i];
   if (!canPlay(p, B.e, ci)) return;
-  const c = cost(CARDS[ci.id], ci.up);
-  p.ap -= c.ap; p.qi -= c.qi; p.hand.splice(i, 1);
+  const c = cost(CARDS[ci.id], ci.up, ci.free);
+  p.ap -= c.ap; p.qi -= c.qi; p.hand.splice(i, 1); ci.free = false;
   log(`▶ 你打出【${cname(ci)}】`, ci);
   flashCard(ci, 'me', '你打出');
   resolveCard(p, B.e, ci);
@@ -77,6 +84,7 @@ export function playerPlay(i) {
   if (!checkEnd()) render();
 }
 function endPlayerTurn() {
+  B.p.st.stunned = 0;
   sweepHand(B.p);
   equipHook('turnEnd');
   if (!checkEnd()) enemyTurn();
@@ -95,9 +103,12 @@ function enemyTurn() {
   const e = B.e, p = B.p;
   B.phase = 'enemy';
   log(`—— ${e.name} 的回合 ——`);
-  e.armor = 0; e.st.atkCount = 0; e.st.dmgUp = 0;
+  e.armor = 0; e.st.atkCount = 0; e.st.dmgUp = 0; B.eturn++;
+  equipHook('foeTurnStart');
   turnStartTick(e);
+  if (B.def.onTurn) B.def.onTurn(e, p, B.eturn);
   if (e.hp <= 0) { enemyEnd(); return; }
+  if (e.st.stunned) { e.st.stunned = 0; log(`${e.name} 昏睡不醒，這回合什麼也沒做`); render(); later(enemyEnd, FX.step); return; }
   if (e.xihen && e.hen > 0) { log('吸痕！'); heal(e, e.hen); }
   e.ap = Math.max(e.ap, e.apMax);
   if (e.st.apDown) { e.ap = Math.max(0, e.ap - e.st.apDown); log(`${e.name} 被牽制，行動力 -${e.st.apDown}`); e.st.apDown = 0; }
@@ -115,7 +126,7 @@ function enemyStep() {
     .find(x => canPlay(e, p, x));
   if (!ci) { enemyEnd(); return; }
   e.hand.splice(e.hand.indexOf(ci), 1);
-  const c = cost(CARDS[ci.id], ci.up); e.ap -= c.ap; e.qi -= c.qi;
+  const c = cost(CARDS[ci.id], ci.up, ci.free); e.ap -= c.ap; e.qi -= c.qi;
   const trap = CARDS[ci.id].type === '反制';
   log(`◀ ${e.name} 打出【${trap ? '？？？' : cname(ci)}】${trap ? '' : '：' + CARDS[ci.id].text(ci.up)}`, trap ? null : ci);
   flashCard(ci, 'foe', `${e.name} 打出`, trap);

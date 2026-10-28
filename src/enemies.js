@@ -3,6 +3,7 @@
    牌組可混入通用牌與敵人專屬牌（e_ 前綴）。
 */
 import { G } from './state.js';
+import { ENEMIES2 } from './enemies2.js';
 
 export const ENEMIES = {
   dog: { name: '野狗', lv: 1, hp: 10, ap: 1, qi: 0, draw: 1, deck: ['e_bite', 'e_bite', 'e_pounce', 'e_bark'], exp: 1, gold: [3, 5], intro: '汪！（翻譯：此路是我開。）' },
@@ -24,3 +25,4 @@ export const ENEMIES = {
   erdangjia: { name: '黑風寨二當家', lv: 3, hp: 32, ap: 1, qi: 1, draw: 2, elite: true, deck: ['e_dadao', 'e_dadao', 'e_feidao', 'e_tiebi', 'e_yaohe', 'e_yunqi', 'zaji', 'lueduo'], exp: 4, gold: [15, 20], intro: '「大當家說了，這條路上的人，一個都不能少——都得交錢。」' },
   boss: { name: '擂台霸主 趙鐵柱', lv: 4, hp: 46, ap: 1, qi: 2, draw: 2, boss: true, deck: ['e_zhongquan', 'e_zhongquan', 'e_hengsao', 'e_tiebi', 'e_xuli', 'e_yunqi', 'e_tietou', 'nuichui', 'kuangbao', 'hanchang'], exp: 5, gold: [20, 20], intro: '「新人？在武道界，拳頭就是道理。上台！」' },
 };
+Object.assign(ENEMIES, ENEMIES2);

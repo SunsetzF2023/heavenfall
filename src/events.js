@@ -8,7 +8,7 @@ import { btn, h, say, show } from './ui/dom.js';
 import { addDao, addWu, afterBattle } from './engine/aftermath.js';
 
 export function eventScreen(title, lines, options) {
-  setS(() => show(h('h2', null, title), lines.map(say), h('div', { cls: 'box' }, options.map(o => btn(o.t, o.f, o.dis)))));
+  setS(() => show(h('h2', null, title), lines.map(say), h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))));
   render();
 }
 export const EVENTS = {

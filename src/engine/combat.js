@@ -100,13 +100,14 @@ export function applyDamage(src, tgt, d, pierce, mods) {
   if (!pierce && tgt.armor > 0) { blocked = Math.min(tgt.armor, d); tgt.armor -= blocked; d -= blocked; }
   tgt.hp -= d;
   log(`${tgt.name} 受到 ${d} 傷害${blocked ? `（護甲擋下 ${blocked}）` : ''}${pierce ? '（穿刺）' : ''}`);
+  if (src && src.isPlayer && src !== tgt && d > 0) equipHook('onDealt', d);
   if (mods.reflect && blocked > 0 && src) { src.hp -= blocked; log(`回震！${src.name} 受到 ${blocked} 傷害`); }
   return d;
 }
 export function attack(src, tgt, base, o) {
   o = o || {};
   const hits = o.hits || 1, mods = o.mods || {};
-  let bonus = (o.bonus || 0) + (src.st.dmgScale || 0), mult = 1;
+  let bonus = (o.bonus || 0) + (src.st.dmgScale || 0) + (src.st.crew ? src.st.crew * (src.st.crewAtk || 0) : 0), mult = 1;
   if (o.weapon) {
     if (src.st.nextAtk) { bonus += src.st.nextAtk; src.st.nextAtk = 0; }
     if (src.st.nextDouble) { mult = 2; src.st.nextDouble = 0; }
@@ -115,8 +116,10 @@ export function attack(src, tgt, base, o) {
   let total = 0;
   for (let i = 0; i < hits; i++) {
     if (tgt.hp <= 0 || src.hp <= 0) break;
-    let d = (base + (i === 0 ? bonus : 0) + (src.st.dmgUp || 0)) * mult;
+    if (tgt.st.crew > 0 && !o.pierce) { tgt.st.crew--; log(`${tgt.name} 的護衛替他擋下一擊（剩 ${tgt.st.crew}）`); continue; }
+    let d = (base + (i === 0 ? bonus : 0) + (src.st.dmgUp || 0) + (o.weapon ? src.st.sharpen || 0 : 0)) * mult;
     if (mods.halve) d = Math.floor(d / 2);
+    if (tgt.st.rubber && !o.pierce) d = Math.max(0, d - tgt.st.rubber);
     total += applyDamage(src, tgt, d, o.pierce, mods);
     if (tgt.st.fanzhen && o.weapon) { log(`反震！`); applyDamage(tgt, src, tgt.st.fanzhen, false); }
     if (o.weapon && src.passive === 'liuhen' && hits >= 2) addHen(tgt, 1, src);
@@ -151,14 +154,14 @@ export function beng(c) {
   if (c.me.isPlayer) equipHook('onBeng');
   return a;
 }
-export function equippedList() { return G.equipped.map(uid => G.deck.find(c => c.uid === uid)).filter(Boolean).map(ci => ({ ci, d: CARDS[ci.id] })); }
+export function equippedList() { return G.equipped.filter(uid => !(B && B.seized && B.seized.includes(uid))).map(uid => G.deck.find(c => c.uid === uid)).filter(Boolean).map(ci => ({ ci, d: CARDS[ci.id] })); }
 export function equipHook(k, ...args) { for (const { ci, d } of equippedList()) if (d.eq && d.eq[k]) d.eq[k](ci.up, ...args); }
 export function equipSum(k) { let s = 0; for (const { ci, d } of equippedList()) if (d.eq && d.eq[k]) s += d.eq[k](ci.up); return s; }
 export function keepRatio() { let r = 0.5; for (const { d } of equippedList()) if (d.eq && d.eq.keep) r = Math.max(r, d.eq.keep()); return r; }
 
 export function canPlay(u, foe, ci) {
-  const d = CARDS[ci.id], c = cost(d, ci.up);
-  if (d.type === '兵器') return false;
+  const d = CARDS[ci.id], c = cost(d, ci.up, ci.free);
+  if (d.type === '兵器' || u.st.stunned) return false;
   if (d.type !== '反制' && !d.play) return false;
   if (u.ap < c.ap || u.qi < c.qi) return false;
   if (d.req && !d.req({ me: u, foe, u: ci.up })) return false;
@@ -166,7 +169,7 @@ export function canPlay(u, foe, ci) {
 }
 export function resolveCard(me, foe, ci) {
   const d = CARDS[ci.id];
-  if (me.st.silenced) { me.st.silenced = 0; log(`【${cname(ci)}】被震懾，直接作廢`, ci); return; }
+  if (me.st.silenced) { me.st.silenced--; log(`【${cname(ci)}】被震懾，直接作廢`, ci); return; }
   if (d.type === '反制') { me.traps.push({ card: ci }); log(me.isPlayer ? `你暗置了【${cname(ci)}】` : `${me.name} 暗置了一張反制牌`, ci); return; }
   let mods = {}, bonus = 0;
   const weapon = d.type === '武技';
@@ -180,7 +183,7 @@ export function resolveCard(me, foe, ci) {
       mods = CARDS[t.card.id].trap.fire({ me: foe, foe: me, u: t.card.up }) || {};
     }
     if (mods.negate) { log(`【${cname(ci)}】被化解，無效`); return; }
-    if (me.isPlayer && me.st.atkCount === 1) bonus += equipSum('firstAtkBonus');
+    if (me.isPlayer && me.st.atkCount === 1) bonus += equipSum('firstAtkBonus') + ((G.perks && G.perks.firstStrike) || 0) * 2;
   }
   const ctx = { me, foe, u: ci.up, ci,
     atk(base, o) { const r = attack(me, foe, base, Object.assign({ mods, bonus, weapon }, o || {})); mods = {}; bonus = 0; return r; } };

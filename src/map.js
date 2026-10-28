@@ -11,7 +11,9 @@ import { btn, cardBox, h, para, say, show } from './ui/dom.js';
 import { startBattle } from './engine/battle.js';
 import { addDao, addWu } from './engine/aftermath.js';
 import { eventScreen } from './events.js';
-import { tournament } from './story.js';
+import { banditCamp, tournament } from './story.js';
+import { PAGES2 } from './pages2.js';
+import { perkSummary } from './growth.js';
 
 export const PAGES = {
   dog: { name: '野狗', kind: '戰鬥', desc: '一條瘦狗齜著牙擋路。', go: done => startBattle('dog', done) },
@@ -53,7 +55,8 @@ export const PAGES = {
   tiger: { name: '吊睛白額虎', kind: '精英', desc: '山崗上立著一塊告示牌。', go: done => startBattle('tiger', done) },
   erdangjia: { name: '黑風寨二當家', kind: '精英', desc: '路邊插著一面黑風寨的旗子。', go: done => startBattle('erdangjia', done) },
   gate: { name: '村口', kind: '劇情', desc: '村民都在村口等你。選了就出村（必打村口大鵝），村裡剩下的書頁不再回來。', sticky: true, go: () => { G.pagesDone++; villageGate(); } },
-  finale: { name: '武道大比', kind: '首領', desc: '擂台霸主 趙鐵柱。選了就去大比：拜師選流派、打首領，打完第一章結束。', sticky: true, go: () => { G.pagesDone++; tournament(); } },
+  finale: { name: '黑風寨', kind: '首領', desc: '大當家 鐵山。通往武道城的官道被他們堵死了，打贏就進城，第一章結束。', sticky: true, go: () => { G.pagesDone++; banditCamp(); } },
+  arena: { name: '武道大比・擂台', kind: '首領', desc: '新人大比的擂台：初選周通、決賽擂台霸主趙鐵柱。打完這個 Demo 結束。', sticky: true, go: () => { G.pagesDone++; tournament(); } },
   zhang: { name: '賣包子的張大哥', kind: '人物', desc: '熱氣騰騰的包子攤。', go: done => {
     const free = G.flags.beat_wangsan;
     eventScreen('賣包子的張大哥', [free ? `「${hero()}！聽說你把王三那潑皮收拾了？這籠包子算我的！」` : `「${hero()}要去求仙？仙人哪有包子實在，來一籠？」`], [
@@ -92,6 +95,8 @@ export const PAGES = {
     { t: '兵器槽 +1', f: () => { G.equipSlots += 1; done(); } },
   ]) },
 };
+Object.assign(PAGES, PAGES2);
+
 export function withSticky(deck, key, minFlips) {
   deck.splice(R(Math.max(1, deck.length - minFlips + 1)), 0, key);
   return deck;
@@ -130,21 +135,40 @@ export function villageGate() {
 export function leaveVillage() {
   G.stage = 'wild';
   G.pageDeck = withSticky(shuffle(['dog', 'dog', 'boar', 'boar', 'wolf', 'wolf', 'snake', 'snake', 'monkey', 'monkey', 'bandit', 'bandit', 'qingxu', 'tiger', 'erdangjia',
-    'peddler', 'peddler', 'teahouse', 'smith', 'smith', 'spring', 'spring', 'medicine', 'bundle', 'bundle', 'fork', 'fortune', 'shoe']), 'finale', 6);
+    'peddler', 'peddler', 'teahouse', 'smith', 'smith', 'spring', 'spring', 'medicine', 'bundle', 'bundle', 'fork', 'fortune', 'shoe',
+    'chest', 'chest', 'mystery', 'mystery', 'mystery', 'blackmerchant', 'mimicbox']), 'finale', 6);
   G.pageShown = [0, 1, 2].map(() => G.pageDeck.pop());
   setNotice('大鵝讓開了路。你回頭看了一眼村子，踏上了村外的土路。');
   mapScreen();
 }
+export const CITY_DECK = ['pengci', 'waimai', 'xiaoxin', 'dingdang', 'libai', 'zhubao', 'kenan', 'mingmen', 'lufei', 'zhuzhuxia', 'wangdoo', 'jojo',
+  'wufan', 'aoteman', 'baidan', 'chengguan', 'shaoye',
+  'caravan', 'blackmerchant', 'chest', 'chest', 'mimicbox', 'mystery', 'mystery', 'mystery', 'teahouse', 'smith', 'clinic', 'pawn', 'casino', 'gongzi', 'rumor', 'streetperf',
+  'masterliu', 'masterfu', 'fork', 'spring2'];
+export function enterCity() {
+  G.chapter = 2; G.stage = 'city';
+  G.hp = Math.min(G.maxHp, G.hp + Math.ceil(G.maxHp / 2));
+  G.pageDeck = withSticky(shuffle(CITY_DECK.slice()), 'arena', 8);
+  G.pageShown = [0, 1, 2].map(() => G.pageDeck.pop());
+  setNotice('');
+  eventScreen('第二章　武道城', [
+    '穿過黑風寨，官道盡頭是一座你從沒見過的大城。城門比村口的大鵝高二十倍，城牆上寫著四個大字：「武道之城」。',
+    '街上有賣糖葫蘆的、有耍猴的、有牽著機器貓逛街的，還有一個少年正舉著籃球唱跳 Rap（你覺得他像一個熟人）。',
+    '你這才明白：爹說的「天宗」遠在城外，眼前這座城，才是「江湖」。回血的藥攤、賭坊、當鋪、各路公子少爺，都在等你。',
+    '城裡有兩位師父開館收徒——但這回不強迫，也不是人人都收。想不想入流派，看你自己。',
+  ], [{ t: '走進城門', f: mapScreen }]);
+}
 export function mapScreen() {
-  const village = G.stage === 'village';
+  const village = G.stage === 'village', city = G.stage === 'city';
   const mapSkills = (G.school ? SKILLS[G.school] : []).filter(s => s.where === 'map' && G.level >= s.lv);
   setS(() => {
-    const pages = G.pageShown.map((k, i) => k ? h('button', { cls: 'page', onclick: () => (PAGES[k].fork ? takeFork(i) : PAGES[k].go(() => completePage(i))) },
-        h('div', { cls: 'n' }, `【${PAGES[k].kind}】${PAGES[k].name}`), h('div', { cls: 'dim' }, PAGES[k].desc)) : null);
-    show(h('h2', null, `第一章　凡人界・求仙　—　${village ? '林家村' : '村外'}`),
-      h('div', { cls: 'dim' }, `已走 ${G.pagesDone} 頁　${village ? '林家村' : '村外'}還剩 ${G.pageDeck.length + G.pageShown.filter(k => k).length} 頁　${village ? '「村口」' : '「武道大比」'}一出現就能選，也可以先把其他書頁走完`),
+    const pages = G.pageShown.map((k, i) => k ? h('button', { cls: 'page', 'data-kind': PAGES[k].kind, onclick: () => (PAGES[k].fork ? takeFork(i) : PAGES[k].go(() => completePage(i))) },
+        h('div', { cls: 'kind' }, PAGES[k].kind), h('div', { cls: 'n' }, PAGES[k].name), h('div', { cls: 'dim' }, PAGES[k].desc)) : null);
+    show(h('h2', null, city ? '第二章　武道城・浮華' : `第一章　凡人界・求仙　—　${village ? '林家村' : '村外'}`),
+      h('div', { cls: 'dim' }, `已走 ${G.pagesDone} 頁　${village ? '林家村' : city ? '武道城' : '村外'}還剩 ${G.pageDeck.length + G.pageShown.filter(k => k).length} 頁　${village ? '「村口」' : city ? '「擂台」' : '「黑風寨」'}一出現就能選，也可以先把其他書頁走完`),
+      G.perks && perkSummary() ? h('div', { cls: 'dim' }, `天賦：${perkSummary()}`) : null,
       notice ? h('div', { cls: 'box' }, notice) : null,
-      h('div', { cls: 'box' }, h('div', null, '選一頁前進：'), pages),
+      h('div', { cls: 'box' }, h('div', { cls: 'dim' }, '選一頁前進：'), h('div', { cls: 'pages' }, pages)),
       h('div', { cls: 'box' }, btn('查看牌組／裝備兵器', () => deckScreen(mapScreen)),
         mapSkills.map(s => btn(`技能・${s.name}（${s.text}）${G.skillCd[s.id] ? `［冷卻 ${G.skillCd[s.id]} 場］` : ''}`, () => { G.skillCd[s.id] = s.cd; s.use(); setNotice(`發動【${s.name}】`); mapScreen(); }, !!G.skillCd[s.id]))));
     setNotice('');

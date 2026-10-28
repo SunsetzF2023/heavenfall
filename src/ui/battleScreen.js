@@ -52,35 +52,46 @@ export function renderBattle() {
     if (u.st.echo) s.push('迴響');
     if (u.st.silenced) s.push('下一張牌被震懾');
     if (u.st.dmgUp) s.push(`傷害+${u.st.dmgUp}`);
+    if (u.st.crew) s.push(`護衛×${u.st.crew}（各擋一次非穿刺攻擊${u.st.crewAtk ? `，每個替攻擊 +${u.st.crewAtk}` : ''}）`);
+    if (u.st.rubber) s.push(`橡膠：非穿刺的每一下 -${u.st.rubber}`);
+    if (u.st.charge) s.push(`蓄氣${u.st.charge}`);
+    if (u.st.sharpen) s.push(`磨刀+${u.st.sharpen}`);
+    if (u.st.stunned) s.push('昏睡（下回合什麼牌都打不出）');
+    if (u.st.sj) s.push('變身中');
+    if (u.st.tired) s.push('能量耗盡');
+    if (u.st.hatched) s.push('已破殼');
+    if (u.isPlayer && B.seized && B.seized.length) s.push(`被沒收兵器 ${B.seized.length} 件`);
     if (u.xihen) s.push('吸痕');
-    return s.length ? '狀態：' + s.join('、') : '';
+    return s;
   };
-  const unitLine = u => h('div', { cls: 'bar' },
-    h('span', { cls: 'hp' }, `生命 ${u.hp}/${u.maxHp}`), h('span', { cls: 'arm' }, `護甲 ${u.armor}`),
-    h('span', { cls: 'qi' }, `真氣 ${u.qi}`), h('span', { cls: 'ap' }, `行動力 ${u.ap}${u.isPlayer ? '' : '/' + u.apMax}`),
-    h('span', { cls: 'hen' }, `痕 ${u.hen}/${u.henCap}`));
-  const eBox = h('div', { cls: 'box' },
-    h('h3', null, `${B.def.boss ? '【首領】' : B.def.elite ? '【精英】' : ''}${e.name}　Lv${e.lv}`), unitLine(e),
-    h('div', { cls: 'dim' }, stTxt(e), e.traps.length ? `　暗置反制 ${e.traps.length} 張` : '', `　每回合抽 ${e.draw} 張`,
-      '　手牌 ', e.hand.length ? e.hand.map(() => h('span', { cls: 'hback' })) : '無'));
+  const hpBar = u => h('div', { cls: 'hpbar' }, h('div', { cls: 'fill' + (u.isPlayer ? ' me' : ''), style: `width:${Math.max(0, Math.min(100, u.hp / u.maxHp * 100))}%` }), h('span', null, `${Math.max(0, u.hp)} / ${u.maxHp}`));
+  const pill = (t, c) => h('span', { cls: 'pill ' + c }, t);
+  const showHen = u => u.hen > 0 || (u.isPlayer && G.school === 'liuhen');
+  const res = u => h('div', { cls: 'res' }, pill(`護甲 ${u.armor}`, 'arm'), pill(`真氣 ${u.qi}`, 'qi'), pill(`行動力 ${u.ap}${u.isPlayer ? '' : '/' + u.apMax}`, 'ap'), showHen(u) ? pill(`痕 ${u.hen}/${u.henCap}`, 'hen') : null);
+  const chips = u => stTxt(u).map(t => h('span', { cls: 'chip' }, t));
+  const tag = B.def.boss ? '首領' : B.def.elite ? '精英' : '';
+  const eBox = h('div', { cls: 'unit foe' + (B.def.boss ? ' boss' : B.def.elite ? ' elite' : '') },
+    h('div', { cls: 'uhead' }, h('span', { cls: 'uname' }, e.name, tag ? h('span', { cls: 'utag' }, tag) : null), h('span', { cls: 'dim' }, `Lv${e.lv}　每回合抽 ${e.draw} 張`)),
+    hpBar(e), res(e), h('div', null, chips(e)),
+    h('div', { cls: 'dim' }, '手牌 ', e.hand.length ? e.hand.map(() => h('span', { cls: 'hback' })) : '無', e.traps.length ? `　暗置反制 ${e.traps.length} 張` : ''));
   const eqNames = equippedList().map(x => cname(x.ci)).join('、');
-  const pBox = h('div', { cls: 'box' },
-    h('h3', null, `${p.name}${G.school ? '・' + SCHOOLS[G.school].name : ''}`), unitLine(p),
-    h('div', { cls: 'dim' }, stTxt(p), p.traps.length ? `　已暗置：${p.traps.map(t => cname(t.card)).join('、')}` : '', eqNames ? `　兵器：${eqNames}` : ''));
+  const pBox = h('div', { cls: 'unit' },
+    h('div', { cls: 'uhead' }, h('span', { cls: 'uname' }, p.name, G.school ? h('span', { cls: 'utag' }, SCHOOLS[G.school].name) : null), h('span', { cls: 'dim' }, `牌庫 ${p.pile.length}・移除 ${p.removed.length}`)),
+    hpBar(p), res(p), h('div', null, chips(p)),
+    h('div', { cls: 'dim' }, p.traps.length ? `已暗置：${p.traps.map(t => cname(t.card)).join('、')}　` : '', eqNames ? `兵器：${eqNames}` : ''));
   let handBox;
   if (B.phase === 'discard') {
     handBox = h('div', { cls: 'box' }, h('div', null, `手牌超過上限 ${G.handSize}，點選要棄掉的牌（還要棄 ${p.hand.length - G.handSize} 張）：`),
-      p.hand.map((ci, i) => cardBox(ci, () => discard(i), false, '棄掉 ')));
+      h('div', { cls: 'hand' }, p.hand.map((ci, i) => cardBox(ci, () => discard(i), false, '棄掉'))));
   } else {
-    handBox = h('div', { cls: 'box' }, h('div', null, `手牌（上限 ${G.handSize}）`),
-      p.hand.map((ci, i) => cardBox(ci, () => playerPlay(i), !canPlay(p, e, ci))));
+    handBox = h('div', { cls: 'box' }, h('div', { cls: 'dim' }, `手牌（上限 ${G.handSize}）${p.st.stunned ? '——你昏睡中，打不出牌' : ''}`),
+      h('div', { cls: 'hand' }, p.hand.map((ci, i) => cardBox(ci, () => playerPlay(i), !canPlay(p, e, ci)))));
   }
   const skills = (G.school ? SKILLS[G.school] : []).filter(s => s.where === 'battle' && G.level >= s.lv);
-  const ctrl = h('div', { cls: 'box' },
-    btn(B.phase === 'enemy' ? '對方出牌中…' : '結束回合', endTurn, B.phase !== 'player'),
-    skills.map(s => btn(`技能・${s.name}（${s.text}）${G.skillCd[s.id] ? `［冷卻 ${G.skillCd[s.id]} 場］` : ''}`, () => useBattleSkill(s), !!G.skillCd[s.id] || B.phase !== 'player')),
-    h('span', { cls: 'dim' }, `　牌庫剩 ${p.pile.length} 張・本場移除 ${p.removed.length} 張`));
+  const ctrl = h('div', { cls: 'box ctrl' },
+    btn(B.phase === 'enemy' ? '對方出牌中…' : '結束回合', endTurn, B.phase !== 'player', 'primary'),
+    skills.map(s => btn(`技能・${s.name}（${s.text}）${G.skillCd[s.id] ? `［冷卻 ${G.skillCd[s.id]} 場］` : ''}`, () => useBattleSkill(s), !!G.skillCd[s.id] || B.phase !== 'player')));
   const logBox = h('div', { cls: 'box log' }, B.log.slice(-60).map(logLine));
-  show(h('h2', null, '戰鬥'), eBox, pBox, handBox, ctrl, logBox);
+  show(h('div', { cls: 'battle' }, h('div', { cls: 'main' }, eBox, pBox, handBox, ctrl), h('div', { cls: 'side' }, h('h3', null, '戰報'), logBox)));
   logBox.scrollTop = logBox.scrollHeight;
 }
