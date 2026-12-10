@@ -95,6 +95,13 @@ export function renderBattle() {
         card.style.setProperty('--rot', (off * 5.2) + 'deg');
         card.style.setProperty('--fy', (Math.abs(off) * Math.abs(off) * 4.5) + 'px');
         card.style.zIndex = 10 + i;
+        // 重疊量隨牌數與可用寬度動態收緊，窄屏多牌時每張都露出可點的邊
+        const cw = innerWidth <= 860 ? 150 : 168;
+        const avail = Math.max(260, Math.min(innerWidth - 90, innerWidth <= 860 ? innerWidth - 90 : 620));
+        const step = n > 1 ? Math.min(cw * 0.72, (avail - cw) / (n - 1)) : cw;
+        const half = Math.max(0, (cw - step) / 2) - 2;
+        card.style.marginLeft = -half + 'px';
+        card.style.marginRight = -half + 'px';
         return card;
       })));
   }
