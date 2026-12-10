@@ -31,19 +31,19 @@ export const PAGES = {
   wangshen: { name: '隔壁王嬸', kind: '人物', desc: '拎著一籃雞蛋追出來的王嬸。', go: done => eventScreen('隔壁王嬸', [`「${hero()}，真要走啊？你娘昨晚哭了一宿。」`, '「外面的人心比狼還壞，你聽嬸一句，留下來吧。」'], [
     { t: '收下她的心意，答應一定會回來（道心 +1，獲得「燒餅」）', f: () => { addDao(1); G.deck.push(inst('shaobing')); G.flags.accepted_wangshen = true; done(); } },
     { t: '「嬸，我爹的事，總要有人去問。」（武魄 +1，生命上限 +3）', f: () => { addWu(1); G.maxHp += 3; G.hp += 3; done(); } },
-  ]) },
+  ], 'wangshen') },
   wangmama: { name: '王家老母', kind: '人物', desc: '村尾擇菜的老太太。', go: done => eventScreen('王家老母', [
     '「我家三個崽啊，一個比一個不省心。」老太太笑瞇瞇地擇著菜。',
     '「小哥你出村要是碰見我家二狗，幫我罵他兩句，就說娘做的醬菜給他留著。」'], [
     { t: '「一定帶到。」（道心 +1，獲得「醬菜」）', f: () => { addDao(1); G.flags.met_wangmama = true; G.deck.push(inst('jiangcai')); done(); } },
     { t: '「你兒子在村口收保護費。」（武魄 +1，她嘆氣塞你 3 銀兩「讓你見笑了」）', f: () => { addWu(1); G.flags.met_wangmama = true; G.gold += 3; done(); } },
-  ]) },
+  ], 'wangmama') },
   lisao: { name: '李家大嫂', kind: '人物', desc: '門口站著個望向村外的女人。', go: done => eventScreen('李家大嫂', [
     '「小哥是要出村吧？我家二小子前年也是這麼走的。」',
     '「回來的時候……就剩一隻鞋了。你要是路上見著什麼，幫我問問。」'], [
     { t: '「我一定幫你問。」（道心 +1）', f: () => { addDao(1); G.flags.asked_shoe = true; done(); } },
     { t: '「村外危險，嫂子節哀。」', f: done },
-  ]) },
+  ], 'lisao') },
   shoe: { name: '草叢裡的鞋', kind: '奇遇', desc: '草叢裡有個東西反光。', go: done => eventScreen('草叢裡的鞋', [
     '一隻舊布鞋，鞋底的針腳納得極密。村口說過，李家二小子回來時就剩一隻鞋。',
     '這隻鞋……像是被人好好脫下來放在這的。'], [
@@ -65,14 +65,14 @@ export const PAGES = {
       { t: free ? '收下包子（回復 4 生命）' : '買一籠肉包（5 銀兩，回復 4 生命）', dis: !free && G.gold < 5, f: () => { if (!free) G.gold -= 5; G.hp = Math.min(G.maxHp, G.hp + 4); done(); } },
       { t: '幫他看半天攤（道心 +1，獲得「熱包子」）', f: () => { addDao(1); G.deck.push(inst('baozi')); G.flags.helped_zhang = true; done(); } },
       { t: '離開', f: done },
-    ]);
+    ], 'zhangdage');
   } },
   cunzhang: { name: '村長爺爺', kind: '人物', desc: '在樹下搖扇子的老人。', go: done => eventScreen('村長爺爺', [
     '「仙人？村裡上次見到仙人，還是我爺爺的爺爺那輩……」', '「往東走有個地方叫武道界，那邊的人不修仙，改練拳頭了。聽說練得最好的，都進了什麼……極武閣。」'], [
     { t: '聽他講古（道心 +1，獲得「村長的叮囑」）', f: () => { addDao(1); G.deck.push(inst('cz_card')); G.flags.heard_cunzhang = true; done(); } },
     { t: '問他借點盤纏（武魄 +1，銀兩 +12）', f: () => { addWu(1); G.gold += 12; done(); } },
     { t: '離開', f: done },
-  ]) },
+  ], 'cunzhang') },
   peddler: { name: '遊方貨郎', kind: '商店', desc: '什麼都賣，什麼都不保真。', go: done => shopScreen(done) },
   teahouse: { name: '老茶館', kind: '設施', desc: '說書先生能幫你「忘掉」一招（刪卡），也能講古。', go: done => eventScreen('老茶館', ['說書先生一拍醒木，茶館安靜了下來。'], [
     { t: `請先生幫忙「忘招」（刪卡，${G.delCount ? `${G.delCount * 10} 銀兩` : '第一次免費'}）`, f: () => pickCardScreen('老茶館・刪卡', `刪除一張牌（${G.delCount ? `${G.delCount * 10} 銀兩` : '第一次免費'}）`, () => G.deck, G.delCount * 10, ci => { G.gold -= G.delCount * 10; G.delCount++; if (G.equipped.includes(ci.uid)) G.equipped = G.equipped.filter(x => x !== ci.uid); G.deck = G.deck.filter(c => c !== ci); setNotice(`刪除了【${cname(ci)}】`); }, done) },
@@ -80,15 +80,15 @@ export const PAGES = {
       '「話說二十年前，天宗聖子一夜被廢，扔下界來——那可是百年不遇的奇才啊。」',
       '先生壓低聲音：「聽說那聖子臨下山前，把什麼東西藏在了凡人界。藏了什麼？沒人知道。」',
       G.flags.asked_shoe ? '你想起李家大嫂的話，心裡咯噔了一下。' : '你捏緊了包袱帶子。',
-    ], [{ t: '記下了（道心 +1，獲得線索）', f: () => { addDao(1); addClue('c1'); done(); } }]) },
+    ], [{ t: '記下了（道心 +1，獲得線索）', f: () => { addDao(1); addClue('c1'); done(); } }], 'storyteller') },
     { t: '離開', f: done },
   ]) },
   smith: { name: '鐵匠鋪', kind: '設施', desc: '老鐵匠能幫你把一招練得更純熟（升級卡）。', go: done => pickCardScreen('鐵匠鋪・升級', `升級一張牌（${G.smithCount ? `${G.smithCount * 5} 銀兩` : '第一次免費'}）`, () => G.deck.filter(c => !c.up), G.smithCount * 5, ci => { G.gold -= G.smithCount * 5; G.smithCount++; ci.up = true; setNotice(`升級了【${cname(ci)}】`); }, done) },
-  spring: { name: '山泉', kind: '設施', desc: '清涼的泉水。', go: done => eventScreen('山泉', ['泉水清冽，喝一口神清氣爽。'], [{ t: '喝幾口（回復 3 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 3); done(); } }, { t: '離開', f: done }]) },
-  medicine: { name: '金瘡藥', kind: '寶物', desc: '路邊撿到的藥。', go: done => eventScreen('金瘡藥', ['一瓶沒開封的金瘡藥。'], [{ t: '用掉（回復 5 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 5); done(); } }, { t: '離開', f: done }]) },
+  spring: { name: '山泉', kind: '設施', desc: '清涼的泉水。', go: done => eventScreen('山泉', ['泉水清冽，喝一口神清氣爽。'], [{ t: '喝幾口（回復 3 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 3); done(); } }, { t: '離開', f: done }], 'scene-spring') },
+  medicine: { name: '金瘡藥', kind: '寶物', desc: '路邊撿到的藥。', go: done => eventScreen('金瘡藥', ['一瓶沒開封的金瘡藥。'], [{ t: '用掉（回復 5 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 5); done(); } }, { t: '離開', f: done }], 'scene-herb') },
   bundle: { name: '包袱', kind: '寶物', desc: '不知誰落下的包袱。', go: done => {
     const ids = pick(cardPool(), 3);
-    eventScreen('包袱', ['裡面有幾本手抄的拳譜。'], ids.map(id => ({ t: `【${CARDS[id].name}】${stars(CARDS[id])}〔${CARDS[id].type}〕${CARDS[id].text(false)}`, f: () => { G.deck.push(inst(id)); done(); } })).concat([{ t: '都不要，拿走裡面的 6 銀兩', f: () => { G.gold += 6; done(); } }]));
+    eventScreen('包袱', ['裡面有幾本手抄的拳譜。'], ids.map(id => ({ t: `【${CARDS[id].name}】${stars(CARDS[id])}〔${CARDS[id].type}〕${CARDS[id].text(false)}`, f: () => { G.deck.push(inst(id)); done(); } })).concat([{ t: '都不要，拿走裡面的 6 銀兩', f: () => { G.gold += 6; done(); } }]), 'scene-bundle');
   } },
   fork: { name: '岔路', kind: '岔路', desc: '把其他兩條路洗回去，重新抽 3 條。', fork: true },
   fortune: { name: '奇遇', kind: '奇遇', desc: '樹下有個打瞌睡的白鬍子老頭。', go: done => eventScreen('奇遇', ['「年輕人，我看你印堂……挺亮的。送你一樣東西吧。」'], [
