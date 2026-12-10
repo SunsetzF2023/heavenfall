@@ -12,9 +12,13 @@ import { setScene } from './ui/music.js';
 
 export function eventScreen(title, lines, options, charKey) {
   setScene('event');
-  setS(() => show(h('h2', null, title),
-    charKey ? h('div', { cls: 'center' }, charSprite(charKey, 'lg')) : null,
-    lines.map(say), h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))));
+  setS(() => {
+    const body = lines.map(say).concat([h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))]);
+    show(h('h2', null, title),
+      charKey
+        ? h('div', { cls: 'evgrid' }, charSprite(charKey, 'lg'), h('div', { cls: 'evtext' }, body))
+        : body);
+  });
   render();
 }
 export const EVENTS = {

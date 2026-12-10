@@ -103,8 +103,8 @@ const SCENES = {
   title:  { bpm: 46, droneVol: 0.055, melodyChance: 0.5, fluteChance: 0.55, drums: false, oct: 0 },
   map:    { bpm: 60, droneVol: 0.04,  melodyChance: 0.65, fluteChance: 0.35, drums: false, oct: 0 },
   event:  { bpm: 72, droneVol: 0.03,  melodyChance: 0.8, fluteChance: 0.3, drums: false, oct: 0 },
-  battle: { bpm: 96, droneVol: 0.05,  melodyChance: 0.7, fluteChance: 0.2, drums: true, drumBig: false, oct: 0 },
-  boss:   { bpm: 112, droneVol: 0.065, melodyChance: 0.8, fluteChance: 0.15, drums: true, drumBig: true, oct: 0 },
+  battle: { bpm: 108, droneVol: 0.05, melodyChance: 0.85, fluteChance: 0.15, drums: true, drumBig: false, oct: 0, drive: true },
+  boss:   { bpm: 126, droneVol: 0.065, melodyChance: 0.9, fluteChance: 0.1, drums: true, drumBig: true, oct: 0, drive: true },
 };
 
 function tick() {
@@ -119,17 +119,20 @@ function tick() {
   if (Math.random() < s.melodyChance) {
     const deg = Math.floor(Math.random() * 8);
     pluck(noteFreq(deg, s.oct), t, 0.16 + Math.random() * 0.1, 1.2, (Math.random() - 0.5) * 0.6);
-    if (Math.random() < 0.35) pluck(noteFreq(deg + 2, s.oct), t + spb / 2, 0.12, 1.0, (Math.random() - 0.5) * 0.6);
+    if (Math.random() < (s.drive ? 0.6 : 0.35)) pluck(noteFreq(deg + 2, s.oct), t + spb / 2, 0.12, 1.0, (Math.random() - 0.5) * 0.6);
   }
   // 竹笛長音：偶爾飄一聲
   if (Math.random() < s.fluteChance / 8) flute(noteFreq(Math.floor(Math.random() * 5) + 3, 1), t, spb * 3, 0.05, 0.25);
-  // 鼓點：戰鬥場景四拍循環，boss 更重
+  // 鼓點：戰鬥每拍出鼓、四拍循環加附點推動，boss 更重更密
   if (s.drums) {
     const pos = beat % 4;
-    if (pos === 0) drum(t, s.drumBig, s.drumBig ? 0.4 : 0.3);
-    if (pos === 2 && Math.random() < 0.8) drum(t, false, 0.18);
-    if (s.drumBig && pos === 3 && Math.random() < 0.5) drum(t + spb / 2, false, 0.15);
+    if (pos === 0) drum(t, s.drumBig, s.drumBig ? 0.42 : 0.32);
+    else drum(t, false, pos === 2 ? 0.2 : 0.12);
+    if (Math.random() < (s.drumBig ? 0.65 : 0.4)) drum(t + spb / 2, false, 0.13);
+    if (s.drumBig && pos === 3) drum(t + spb * 0.75, false, 0.16);
   }
+  // 急促低音撥弦脈衝：半拍上反覆根音，製造推進感
+  if (s.drive && Math.random() < 0.75) pluck(noteFreq(0, -1), t + spb / 2, 0.11, 0.5, -0.1);
 }
 
 export function setScene(s) { if (SCENES[s]) scene = s; }
