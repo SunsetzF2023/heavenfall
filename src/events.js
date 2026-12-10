@@ -6,6 +6,7 @@ import { inst, pick } from './utils.js';
 import { CARDS, cardPool, cname } from './cards/index.js';
 import { btn, h, say, show } from './ui/dom.js';
 import { addDao, addWu, afterBattle } from './engine/aftermath.js';
+import { addClue } from './story.js';
 
 export function eventScreen(title, lines, options) {
   setS(() => show(h('h2', null, title), lines.map(say), h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))));
@@ -41,9 +42,12 @@ export const EVENTS = {
     { t: '「明年再來。」（道心 +1，他塞你 5 銀兩「幫我買壺酒」）', f: () => { addDao(1); G.gold += 5; afterBattle(); } },
     { t: '「承讓。」（武魄 +1）', f: () => { addWu(1); afterBattle(); } },
   ]),
-  qingxu: () => eventScreen('假道士', ['「別打了別打了！貧道……不，小的叫王二狗，是王三他堂哥。」', '他懷裡掉出一本《如來神掌》，翻開一看，是《母豬的產後護理》。'], [
-    { t: '把騙來的錢還給村民（道心 +1）', f: () => { addDao(1); afterBattle(); } },
-    { t: '逼他交出真貨（武魄 +1，獲得一張隨機 ★★ 卡牌）', f: () => { addWu(1); const pool = cardPool().filter(k => CARDS[k].star === 2); const id = pick(pool, 1)[0]; G.deck.push(inst(id)); setNotice(`書的最後一頁竟然是真的：獲得【${CARDS[id].name}】`); afterBattle(); } },
+  qingxu: () => eventScreen('假道士', ['「別打了別打了！貧道……不，小的叫王二狗，是王三他堂哥。」', '他懷裡掉出一本《如來神掌》，翻開一看，是《母豬的產後護理》。',
+    '你正要走，他忽然壓低聲音：「等等……你姓林，對吧？林雪舟是你什麼人？」',
+    '你停下腳步。他嚥了口唾沫：「我跑江湖這些年，什麼人都見過。十九年前——對，就是你爹被丟回村裡的第二年，我在鄰縣親眼看見一隊天宗弟子夜裡進村，挨家挨戶問：林雪舟藏在哪。」',
+    '「怪就怪在這——人都被廢了、扔下界了，還找什麼？除非……他們覺得你爹藏了什麼東西。這事我誰都沒說過，你聽聽就算了。」'], [
+    { t: '把騙來的錢還給村民（道心 +1，獲得線索）', f: () => { addDao(1); addClue('c2'); afterBattle(); } },
+    { t: '逼他交出真貨（武魄 +1，獲得線索、隨機 ★★ 卡牌）', f: () => { addWu(1); addClue('c2'); const pool = cardPool().filter(k => CARDS[k].star === 2); const id = pick(pool, 1)[0]; G.deck.push(inst(id)); setNotice(`書的最後一頁竟然是真的：獲得【${CARDS[id].name}】`); afterBattle(); } },
     ...(G.deck.some(c => c.id === 'jiangcai') ? [{ t: '丟給他一罐娘的醬菜（道心 +1，他把騙來的錢全吐了：銀兩 +15）', f: () => { addDao(1); G.gold += 15; G.deck = G.deck.filter(c => c.id !== 'jiangcai'); afterBattle(); } }] : []),
   ]),
 };

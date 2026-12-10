@@ -10,7 +10,7 @@ import { btn, h, para, show } from '../ui/dom.js';
 import { EVENTS } from '../events.js';
 import { EVENTS2 } from '../events2.js';
 import { lootScreen } from '../ui/lootScreen.js';
-import { titleScreen } from '../story.js';
+import { hanyaSpared, titleScreen } from '../story.js';
 import { growthOptions } from '../growth.js';
 
 export function winBattle() {
@@ -44,6 +44,7 @@ function levelUp() {
   render();
 }
 export function gameOver() {
+  if (B.key === 'hanya' && !G.flags.hanya_spared) return hanyaSpared();
   setS(() => show(h('h2', null, '你倒下了'), h('div', { cls: 'box log' }, B.log.slice(-10).map(l => l.s).join('\n')),
     para(`${G.name} 在第${G.chapter >= 2 ? '二' : '一'}章走了 ${G.pagesDone} 頁。父親的遺願……還沒完成。`), btn('重新開始', titleScreen)));
   render();

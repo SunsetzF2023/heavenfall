@@ -68,6 +68,12 @@ export const ENEMY2_CARDS = {
   e_kunai: { name: '苦無', type: '武技', text: () => '造成 2 傷害 ×3', play: c => c.atk(2, { hits: 3 }) },
   e_yinshen: { name: '替身術（木頭）', type: '反制', text: () => '暗置。對手下一張武技無效', trap: { trigger: 'attack', fire: () => ({ negate: true }) } },
   e_laimian: { name: '一碗拉麵', type: '吐納', text: () => '回復 5 生命，真氣 +2', play: c => { heal(c.me, 5); gainQi(c.me, 2); } },
+
+  // 問罪使 寒鴉
+  e_yayu: { name: '鴉羽連斬', type: '武技', text: () => '造成 4 傷害 ×2', play: c => c.atk(4, { hits: 2 }) },
+  e_suolian: { name: '鎖魂鏈', type: '武技', text: () => '造成 8 傷害', play: c => c.atk(8) },
+  e_wenzuiyin: { name: '問罪印', type: '神通', qi: 1, text: () => '造成 6 傷害，對手下回合行動力 -1', play: c => { c.atk(6); c.foe.st.apDown = (c.foe.st.apDown || 0) + 1; } },
+  e_hanbi: { name: '寒鴉蔽身', type: '身法', ap: 1, text: () => '獲得 9 護甲，真氣 +1', play: c => { armor(c.me, 9); gainQi(c.me, 1); } },
   // 悟飯糰
   e_juqi: { name: '聚氣', type: '吐納', text: () => '蓄氣 +3，真氣 +1', play: c => { c.me.st.charge = (c.me.st.charge || 0) + 3; gainQi(c.me, 1); log(`${c.me.name} 周身氣流翻湧（蓄氣 ${c.me.st.charge}）`); } },
   e_guipai: { name: '龜派氣功', type: '神通', qi: 2, text: () => '消耗全部蓄氣：造成 5 + 蓄氣×2 傷害', play: c => { const q = c.me.st.charge || 0; c.me.st.charge = 0; log(`龜～派～氣～功～（蓄氣 ${q}）`); c.atk(5 + q * 2); } },
@@ -79,10 +85,10 @@ export const ENEMY2_CARDS = {
   e_tanli: { name: '彈力反擊', type: '反制', text: () => '暗置。對手下一張武技：傷害減半，你獲得等於其傷害的護甲', trap: { trigger: 'attack', fire: () => ({ halve: true, armorFromDmg: true }) } },
   e_roukuai: { name: '大塊肉', type: '吐納', text: () => '回復 6 生命，真氣 +1', play: c => { heal(c.me, 6); gainQi(c.me, 1); } },
   // 奧特慢
-  e_guangxian: { name: '斯派修姆光線（山寨）', type: '神通', qi: 2, text: () => '造成 12 傷害', play: c => c.atk(12) },
-  e_aoquan: { name: '奧拳', type: '武技', text: () => '造成 5 傷害', play: c => c.atk(5) },
-  e_aotiti: { name: '奧特飛踢', type: '武技', text: () => '造成 6 傷害，對手下回合少抽 1 張', play: c => { c.atk(6); c.foe.st.drawDown = (c.foe.st.drawDown || 0) + 1; } },
-  e_guangzhao: { name: '光之守護', type: '身法', ap: 1, text: () => '獲得 6 護甲，真氣 +2', play: c => { armor(c.me, 6); gainQi(c.me, 2); } },
+  e_guangxian: { name: '殘仙訣・天光', type: '神通', qi: 2, text: () => '造成 12 傷害', play: c => c.atk(12) },
+  e_aoquan: { name: '墮仙拳', type: '武技', text: () => '造成 5 傷害', play: c => c.atk(5) },
+  e_aotiti: { name: '踏雲踢', type: '武技', text: () => '造成 6 傷害，對手下回合少抽 1 張', play: c => { c.atk(6); c.foe.st.drawDown = (c.foe.st.drawDown || 0) + 1; } },
+  e_guangzhao: { name: '護體仙光', type: '身法', ap: 1, text: () => '獲得 6 護甲，真氣 +2', play: c => { armor(c.me, 6); gainQi(c.me, 2); } },
   // 朱朱俠
   e_mianhuatang: { name: '棉花糖', type: '吐納', text: () => '回復 4 生命，獲得 4 護甲', play: c => { heal(c.me, 4); armor(c.me, 4); } },
   e_chaojifeipu: { name: '超級飛撲', type: '武技', text: () => '造成 7 傷害', play: c => c.atk(7) },
