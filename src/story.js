@@ -209,8 +209,8 @@ function ending() {
         : say('他看了你三秒，微微頷首——像考官在答卷上畫下一個圈。隨後烏鴉振翅，黑衣人散作漫天黑羽，消失在城牆的方向。')),
     vow,
     betWin ? say(`賭坊掌櫃苦著臉把銀子送上來：「一賠一點五……拿去。」（銀兩 +${betWin}）`) : null,
-    h('div', { cls: 'box' }, `本局：${G.school ? SCHOOLS[G.school].name : '未入流派'}・Lv${G.level}・牌組 ${G.deck.length} 張・道心 ${G.dao}・武魄 ${G.wu}・銀兩 ${G.gold}・線索 ${(G.clues || [], 'scene-snowroad').length}/4`),
-    para((G.clues || [], 'scene-snowroad').length >= 4 ? '父親之謎的四塊碎片，你都握在手裡了。第三章，極武閣見。' : '還有線索散落在旅途上——也許下一局，你會離真相更近。'),
+    h('div', { cls: 'box' }, `本局：${G.school ? SCHOOLS[G.school].name : '未入流派'}・Lv${G.level}・牌組 ${G.deck.length} 張・道心 ${G.dao}・武魄 ${G.wu}・銀兩 ${G.gold}・線索 ${(G.clues || []).length}/4`),
+    para((G.clues || []).length >= 4 ? '父親之謎的四塊碎片，你都握在手裡了。第三章，極武閣見。' : '還有線索散落在旅途上——也許下一局，你會離真相更近。'),
     para('Demo 到此結束。後續：極武閣（待製作）'), btn('再來一局', titleScreen)));
   render();
 }
