@@ -9,11 +9,16 @@ const BASE = 220; // A3
 
 let ctx = null, master = null, scene = 'title', timer = null, beat = 0, started = false;
 
-export function musicMuted() { return localStorage.getItem('hf_mute') === '1'; }
+let memMute = false;
+export function musicMuted() {
+  try { return localStorage.getItem('hf_mute') === '1'; } catch { return memMute; }
+}
 export function toggleMute() {
-  localStorage.setItem('hf_mute', musicMuted() ? '0' : '1');
-  if (master) master.gain.value = musicMuted() ? 0 : 0.5;
-  return musicMuted();
+  const next = !musicMuted();
+  memMute = next;
+  try { localStorage.setItem('hf_mute', next ? '1' : '0'); } catch { /* 儲存受阻時靜音狀態僅保留在記憶體 */ }
+  if (master) master.gain.value = next ? 0 : 0.5;
+  return next;
 }
 
 function ensureCtx() {
@@ -131,8 +136,8 @@ export function setScene(s) { if (SCENES[s]) scene = s; }
 
 export function startMusic() {
   if (started || !ensureCtx()) return;
+  if (ctx.state === 'suspended') { ctx.resume(); if (ctx.state === 'suspended') return; }
   started = true;
-  if (ctx.state === 'suspended') ctx.resume();
   timer = setInterval(tick, 30000 / (SCENES[scene] || SCENES.map).bpm / 2);
   // 用可變間隔：每 tick 重新排（bpm 隨場景變）
   clearInterval(timer);
@@ -140,13 +145,19 @@ export function startMusic() {
   const loop = () => {
     const s = SCENES[scene] || SCENES.map;
     tick();
-    timer = setTimeout(loop, (60 / s.bpm) * 500);
+    timer = setTimeout(loop, (60 / s.bpm) * 1000);
   };
   loop();
 }
 
 /* 首次使用者互動時啟動（瀏覽器自動播放限制） */
 export function hookMusicAutostart() {
-  const kick = () => { startMusic(); document.removeEventListener('pointerdown', kick); };
+  const kick = () => {
+    startMusic();
+    if (!started) return; // AudioContext 仍 suspended，留待下次互動重試
+    document.removeEventListener('pointerdown', kick);
+    document.removeEventListener('keydown', kick);
+  };
   document.addEventListener('pointerdown', kick);
+  document.addEventListener('keydown', kick);
 }
