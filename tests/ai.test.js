@@ -52,3 +52,27 @@ describe('敵人 AI', () => {
     expect(B.seized.length).toBe(0);
   });
 });
+describe('AI 沙盒與評分邊界', () => {
+  it('掠奪試算不摧毀玩家真實兵器（G.equipped/G.deck 不變）', () => {
+    const { e, p } = setup(30, 30, ['lueduo', 'e_bite']);
+    const weapon = inst('mudun');
+    G.deck = [weapon];
+    G.equipped = [weapon.uid];
+    aiPick(e, p, canPlay);
+    expect(G.equipped.length).toBe(1);
+    expect(G.deck.length).toBe(1);
+  });
+  it('同歸於盡不如不動：自爆牌不得優先', () => {
+    // xianxue 鮮血突襲是吸血的，這裡直接驗證致死反震情境：敵 2 血，玩家反震 99
+    const { e, p } = setup(2, 30, ['e_bite', 'e_kaiguang']);
+    p.st.fanzhen = 99;
+    // 撕咬會被反震震死 → 應改出開光或不出
+    const id = pickId(e, p);
+    expect(id).not.toBe('e_bite');
+  });
+  it('暗置已滿 2 張時不再埋反制', () => {
+    const { e, p } = setup(30, 30, ['e_pianshu']);
+    e.traps = [{ card: inst('e_pianshu') }, { card: inst('e_pianshu') }];
+    expect(pickId(e, p)).toBe(null);
+  });
+});

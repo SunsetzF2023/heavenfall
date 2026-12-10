@@ -42,7 +42,9 @@ function simulate(ci, e, p) {
   const e2 = cloneUnit(e), p2 = cloneUnit(p);
   p2.traps = [];   // 暗置反制對敵人是隱藏資訊：試算時看不到，否則會全知躲反制、永遠不攻擊
   const ci2 = { ...ci };
-  const gGold = G.gold, stolen = B.stolen, logLen = B.log.length, seized = B.seized ? B.seized.slice() : null;
+  // G 深快照：卡牌可能直接改寫 G（掠奪 pop G.equipped、重賦 G.deck、燒牌改 x.up…）
+  const gSnap = structuredClone(G);
+  const stolen = B.stolen, logLen = B.log.length, seized = B.seized ? B.seized.slice() : null, bonusGold = B.bonusGold;
   fxMute(true); simuEnter();
   try {
     resolveCard(e2, p2, ci2);
@@ -50,7 +52,9 @@ function simulate(ci, e, p) {
     return null;   // 試算炸掉的牌不隨便出
   } finally {
     simuExit(); fxMute(false);
-    G.gold = gGold; B.stolen = stolen;
+    for (const k of Object.keys(G)) delete G[k];
+    Object.assign(G, gSnap);
+    B.stolen = stolen; B.bonusGold = bonusGold;
     if (seized) { B.seized.length = 0; B.seized.push(...seized); }
     B.log.length = logLen;
   }
@@ -66,7 +70,7 @@ const stDelta = (before, after, keys) => keys.reduce((n, k) => {
 export function aiScore(ci, e, p, hand) {
   const d = CARDS[ci.id];
   const sim = simulate(ci, e, p);
-  if (!sim) return d.type === '反制' ? 4 : -100;
+  if (!sim) return d.type === '反制' ? (e.traps.length >= 2 ? -8 : 4) : -100;
   const { e2, p2 } = sim;
   let s = 0;
 
@@ -74,7 +78,8 @@ export function aiScore(ci, e, p, hand) {
   const dmg = Math.max(0, p.hp - p2.hp);
   const armorDown = Math.max(0, p.armor - p2.armor);
   s += dmg * 3 + armorDown * 1.2;
-  if (p2.hp <= 0) s += 500;
+  if (p2.hp <= 0 && e2.hp > 0) s += 500;
+  if (e2.hp <= 0) s -= 800;   // 同歸於盡是玩家贏（checkEnd 先判敵死），自爆棋絕不能下
 
   // 治療（滿血自然 0 分）與自損
   const healed = Math.max(0, e2.hp - e.hp);
