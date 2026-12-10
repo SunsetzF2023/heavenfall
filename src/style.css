@@ -293,6 +293,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 .cs-md{width:150px}
 .cs-sm{width:56px}
 .cs-sm .cs-img{animation-duration:3s}
+.cs-shadow{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);width:70%;height:8%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);border-radius:50%;z-index:-1}
 .cs-glow{position:absolute;inset:auto 10% -4% 10%;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(232,195,122,.22),transparent 70%);animation:csGlowPulse 3.6s ease-in-out infinite}
 @keyframes csIdle{0%,100%{transform:translateY(0) rotate(0deg)}30%{transform:translateY(-5px) rotate(.7deg)}65%{transform:translateY(-2px) rotate(-.5deg)}}
 @keyframes csGlowPulse{0%,100%{opacity:.5;transform:scaleX(1)}30%{opacity:.9;transform:scaleX(.92)}}
