@@ -48,6 +48,6 @@ export const EVENTS = {
     '「怪就怪在這——人都被廢了、扔下界了，還找什麼？除非……他們覺得你爹藏了什麼東西。這事我誰都沒說過，你聽聽就算了。」'], [
     { t: '把騙來的錢還給村民（道心 +1，獲得線索）', f: () => { addDao(1); addClue('c2'); afterBattle(); } },
     { t: '逼他交出真貨（武魄 +1，獲得線索、隨機 ★★ 卡牌）', f: () => { addWu(1); addClue('c2'); const pool = cardPool().filter(k => CARDS[k].star === 2); const id = pick(pool, 1)[0]; G.deck.push(inst(id)); setNotice(`書的最後一頁竟然是真的：獲得【${CARDS[id].name}】`); afterBattle(); } },
-    ...(G.deck.some(c => c.id === 'jiangcai') ? [{ t: '丟給他一罐娘的醬菜（道心 +1，他把騙來的錢全吐了：銀兩 +15）', f: () => { addDao(1); G.gold += 15; G.deck = G.deck.filter(c => c.id !== 'jiangcai'); afterBattle(); } }] : []),
+    ...(G.deck.some(c => c.id === 'jiangcai') ? [{ t: '丟給他一罐娘的醬菜（道心 +1，他把騙來的錢全吐了：銀兩 +15）', f: () => { addDao(1); addClue('c2'); G.gold += 15; G.deck = G.deck.filter(c => c.id !== 'jiangcai'); afterBattle(); } }] : []),
   ]),
 };
