@@ -25,17 +25,17 @@ const fight = (key, name, kind, desc) => ({ name, kind, desc, go: done => startB
 /* 戰利品／寶箱獎勵（隨機） */
 export function treasure(done, title = '寶箱') {
   const r = R(100), ch2 = G.chapter >= 2;
-  if (r < 30) { const g = 20 + R(21); G.gold += g; return eventScreen(title, [`箱底堆著一小堆銀子。（銀兩 +${g}）`], ok(done)); }
+  if (r < 30) { const g = 20 + R(21); G.gold += g; return eventScreen(title, [`箱底堆著一小堆銀子。（銀兩 +${g}）`], ok(done), 'scene-chest'); }
   if (r < 55) return chooseCardScreen(title, ['箱子裡躺著幾本拳譜，只能挑一本。'], pick(cardPool().filter(id => CARDS[id].type !== '兵器'), 3), done);
-  if (r < 75) { const id = randomGear(ch2 ? 2 : 1); give(id); return eventScreen(title, [`一件兵器靜靜躺在綢布上：${cardLine(id)}`], ok(done)); }
-  if (r < 88) { const id = randomPerk(); if (id) { addPerk(id); return eventScreen(title, [`箱子裡是一本心法。（天賦【${PERKS[id].name}】${PERKS[id].text}）`], ok(done)); } }
+  if (r < 75) { const id = randomGear(ch2 ? 2 : 1); give(id); return eventScreen(title, [`一件兵器靜靜躺在綢布上：${cardLine(id)}`], ok(done), 'scene-chest'); }
+  if (r < 88) { const id = randomPerk(); if (id) { addPerk(id); return eventScreen(title, [`箱子裡是一本心法。（天賦【${PERKS[id].name}】${PERKS[id].text}）`], ok(done), 'scene-chest'); } }
   if (ch2) return chooseCardScreen(title, ['箱底壓著一個錦盒，裡面是珍藏的絕學。'], pick(RARE_POOL, 3), done);
   return chooseCardScreen(title, ['箱底壓著一個錦盒，裡面是珍藏的絕學。'], pick(cardPool().filter(id => CARDS[id].star === 2 && CARDS[id].type !== '兵器'), 3), done);
 }
 function openChest(done, safe) {
   const r = R(100);
-  if (!safe && r < 18) return eventScreen('寶箱怪！', ['箱蓋猛地彈開，裡面伸出一條長滿倒刺的舌頭！'], [{ t: '拔刀！', f: () => startBattle('mimic', () => treasure(done, '寶箱怪的肚子')) }]);
-  if (!safe && r < 36) { hurt(6); return eventScreen('暗箭！', ['撬開的瞬間，箱子裡射出一排暗箭。（生命 -6，但箱子還是你的）'], [{ t: '忍痛翻翻', f: () => treasure(done) }]); }
+  if (!safe && r < 18) return eventScreen('寶箱怪！', ['箱蓋猛地彈開，裡面伸出一條長滿倒刺的舌頭！'], [{ t: '拔刀！', f: () => startBattle('mimic', () => treasure(done, '寶箱怪的肚子')) }], 'mimic');
+  if (!safe && r < 36) { hurt(6); return eventScreen('暗箭！', ['撬開的瞬間，箱子裡射出一排暗箭。（生命 -6，但箱子還是你的）'], [{ t: '忍痛翻翻', f: () => treasure(done) }], 'scene-chest'); }
   treasure(done);
 }
 
@@ -44,20 +44,20 @@ const MYSTERY = [
   done => eventScreen('路邊老乞丐', ['一個破碗伸到你面前。「行行好……」'], [
     { t: '給他 5 銀兩', dis: G.gold < 5, f: () => { G.gold -= 5; if (R(100) < 70) { const id = pick(cardPool().filter(i => CARDS[i].type !== '兵器'), 1)[0]; give(id); setNotice(`他悄悄塞給你一本破書：【${CARDS[id].name}】`); } else setNotice('他罵了句「才五兩」，一溜煙跑了。'); done(); } },
     { t: '無視他走開（武魄 +1）', f: () => { addWu(1); done(); } },
-  ]),
+  ], 'beggar'),
   done => eventScreen('古井', ['一口長滿青苔的古井，井沿刻著「誠心許願」。'], [
     { t: '投 3 銀兩許願', dis: G.gold < 3, f: () => { G.gold -= 3; const r = R(100); if (r < 35) { const id = randomPerk(); if (id) { addPerk(id); setNotice(`井水泛起金光：天賦【${PERKS[id].name}】`); } } else if (r < 70) { G.gold += 12; setNotice('井裡蹦出一串銅錢：銀兩 +12'); } else setNotice('一隻青蛙叫了一聲，沒有然後。'); done(); } },
     { t: '偷井裡的銅錢（銀兩 +6，生命 -3）', f: () => { G.gold += 6; hurt(3); done(); } },
     { t: '離開', f: done },
-  ]),
+  ], 'scene-well'),
   done => eventScreen('神祕丹爐', ['路邊廢棄的道觀裡，丹爐還燙著，爐底剩著一顆藥丸。'], [
     { t: '吞下去！', f: () => { const r = R(100); if (r < 40) { G.maxHp += 5; healHp(5); setNotice('丹田暖洋洋：生命上限 +5'); } else if (r < 75) { hurt(5); setNotice('是巴豆。（生命 -5）'); } else { const c = pick(G.deck.filter(x => !x.up), 1)[0]; if (c) { c.up = true; setNotice(`頓悟：【${cname(c)}】升級了`); } } done(); } },
     { t: '不碰，來路不明', f: done },
-  ]),
+  ], 'scene-furnace'),
   done => eventScreen('迷路的書生', ['「這位少俠，請問武道城往哪走？我已經繞了三天了。」'], [
     { t: '帶他一程', f: () => chooseCardScreen('書生的謝禮', ['書生從書箱裡抽出幾頁手抄本：「聊表謝意。」'], pick(cardPool().filter(id => CARDS[id].type !== '兵器'), 3), done) },
     { t: '收他 10 銀兩當路費（武魄 +1）', f: () => { G.gold += 10; addWu(1); done(); } },
-  ]),
+  ], 'shusheng'),
   done => eventScreen('賣身葬父', ['路邊跪著一個人，面前的白布寫著「賣身葬父」。你看了半天，覺得他爹看起來比他壯。'], [
     { t: '給他 15 銀兩', dis: G.gold < 15, f: () => { G.gold -= 15; if (R(100) < 50) { const id = give(randomGear(G.chapter >= 2 ? 2 : 1)); setNotice(`原來他是丐幫弟子，感激地贈你【${id.name}】`); } else setNotice('他笑著起身，拍了拍膝蓋上的灰，轉眼不見了。'); done(); } },
     { t: '當場揭穿他（武魄 +1，他慌亂中掉出 8 銀兩）', f: () => { addWu(1); G.gold += 8; done(); } },
@@ -66,14 +66,14 @@ const MYSTERY = [
   done => eventScreen('打翻的酒壇', ['一壇陳年老酒摔在路邊，酒香撲鼻，還剩半壇。'], [
     { t: '喝一口（回復 8 生命）', f: () => { healHp(8); done(); } },
     { t: '把酒壺灌滿（獲得「乾杯」）', f: () => { give('ganbei'); done(); } },
-  ]),
+  ], 'scene-wine'),
   done => { const right = R(3), ans = ['窮', '死', '沒武功'];
     eventScreen('會說話的石頭', ['路中央有塊石頭突然開口：「答對了有賞，答錯了……你會知道的。人這輩子，最怕什麼？」'],
       ans.map((a, i) => ({ t: a, f: () => { if (i === right) { const id = randomPerk(); if (id) { addPerk(id); setNotice(`石頭點點頭：「悟性不錯。」（天賦【${PERKS[id].name}】）`); } else { G.gold += 20; setNotice('石頭吐出 20 銀兩。'); } } else { hurt(3); setNotice('石頭朝你腦門彈了一顆石子。（生命 -3）'); } done(); } }))); },
   done => eventScreen('流浪貓', ['一隻瘦貓蹲在牆頭，一直盯著你的包袱。'], [
     { t: '餵它 3 銀兩的小魚乾', dis: G.gold < 3, f: () => { G.gold -= 3; G.gold += 15; setNotice('貓叼來一枚玉珮（你當掉了）：銀兩 +15'); done(); } },
     { t: '摸摸它（道心 +1）', f: () => { addDao(1); done(); } },
-  ]),
+  ], 'cat'),
 ];
 
 /* 賭坊：猜大小 */
@@ -87,7 +87,7 @@ function casino(done, msg) {
     { t: '押「大」10 兩', dis: G.gold < 10, f: play(true, 10) }, { t: '押「小」10 兩', dis: G.gold < 10, f: play(false, 10) },
     { t: '押「大」30 兩', dis: G.gold < 30, f: play(true, 30) }, { t: '押「小」30 兩', dis: G.gold < 30, f: play(false, 30) },
     { t: '見好就收', f: done },
-  ]);
+  ], 'scene-gamble');
 }
 
 /* 商隊：多品項商店 */
@@ -110,7 +110,7 @@ function blackMerchant(done) {
   const rest = (title, lines) => eventScreen(title, lines, [{ t: '繼續（黑心商人還在笑）', f: () => blackMerchant(done) }, { t: '離開', f: done }]);
   eventScreen('黑心商人', ['「噓——小聲點。我這兒的貨，別處買不到。」', '他壓低斗笠，雙手攏在袖子裡。每樣東西都標著價，也都藏著一點「小小的代價」。'], [
     { t: `買下 ${cardLine(rare)}（${price} 兩，附贈 1 張【欠條】）`, dis: G.gold < price, f: () => { G.gold -= price; give(rare); give('j_zhaimao'); setNotice(`買下了【${CARDS[rare].name}】，順便簽了張欠條。`); done(); } },
-    { t: '獻血：生命 -6，換 35 銀兩（至少剩 1 點生命）', dis: G.hp <= 7, f: () => { hurt(6); G.gold += 35; rest('成交', ['他數出銀子，順手把你的血收進一個小瓶子裡。']); } },
+    { t: '獻血：生命 -6，換 35 銀兩（至少剩 1 點生命）', dis: G.hp <= 7, f: () => { hurt(6); G.gold += 35; rest('成交', ['他數出銀子，順手把你的血收進一個小瓶子裡。'], 'blackmerchant'); } },
     { t: '來路不明的兵器（25 兩，一半是真貨）', dis: G.gold < 25, f: () => { G.gold -= 25; if (R(2)) { const id = give(randomGear(G.chapter >= 2 ? 3 : 1)); rest('開箱', [`紙包裡是一件真貨：【${id.name}】`]); } else { give('zhanlipin'); rest('開箱', ['紙包裡是一塊破布。「做生意嘛，有賺有賠。」']); } } },
     { t: '賣一張牌給他（只給你半價）', f: () => pickCardScreen('黑心商人・收購', '賣掉一張牌（星數×5 銀兩，兵器也行）', () => G.deck, 0, ci => { G.gold += Math.max(2, (CARDS[ci.id].star || 1) * 5); if (G.equipped.includes(ci.uid)) G.equipped = G.equipped.filter(x => x !== ci.uid); G.deck = G.deck.filter(c => c !== ci); setNotice(`賣掉了【${cname(ci)}】`); }, done) },
     { t: '轉身離開', f: done },

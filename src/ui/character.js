@@ -47,6 +47,25 @@ import char_chengguan from '../assets/char-chengguan.webp';
 import char_shaoye from '../assets/char-shaoye.webp';
 import char_mimic from '../assets/char-mimic.webp';
 
+import char_wangshen from '../assets/char-wangshen.webp';
+import char_wangmama from '../assets/char-wangmama.webp';
+import char_lisao from '../assets/char-lisao.webp';
+import char_zhangdage from '../assets/char-zhangdage.webp';
+import char_beggar from '../assets/char-beggar.webp';
+import char_shusheng from '../assets/char-shusheng.webp';
+import char_blackmerchant from '../assets/char-blackmerchant.webp';
+import char_cat from '../assets/char-cat.webp';
+import img_scene_spring from '../assets/scene-spring.webp';
+import img_scene_well from '../assets/scene-well.webp';
+import img_scene_furnace from '../assets/scene-furnace.webp';
+import img_scene_chest from '../assets/scene-chest.webp';
+import img_scene_wine from '../assets/scene-wine.webp';
+import img_scene_bundle from '../assets/scene-bundle.webp';
+import img_scene_gate from '../assets/scene-gate.webp';
+import img_scene_snowroad from '../assets/scene-snowroad.webp';
+import img_scene_gamble from '../assets/scene-gamble.webp';
+import img_scene_herb from '../assets/scene-herb.webp';
+
 export const CHAR_ART = {
   hanya: charHanya,
   goose: charGoose,
@@ -60,6 +79,10 @@ export const CHAR_ART = {
   tiger: charTiger,
   wolf: charWolf,
   bandit: charBandit,
+  wangshen: char_wangshen, wangmama: char_wangmama, lisao: char_lisao,
+  zhangdage: char_zhangdage, beggar: char_beggar, shusheng: char_shusheng,
+  blackmerchant: char_blackmerchant, cat: char_cat,
+
   dog: char_dog,
   dazui: char_dazui,
   liubanxian: char_liubanxian,
@@ -106,6 +129,10 @@ export const CHAR_BARKS = {
   tiger: '（低沉的吼聲，震得地面發顫）',
   wolf: '（狼嚎由遠及近）',
   bandit: '此山是我栽！',
+  wangshen: '孩子，外面的人心比狼還壞。', wangmama: '醬菜……給你留著。', lisao: '他出村那天，也是這樣的天氣。',
+  zhangdage: '仙人哪有包子實在！', beggar: '行行好……', shusheng: '請問武道城……往哪走？',
+  blackmerchant: '噓——小聲點。', cat: '喵——（盯著你的包袱）',
+
   dog: '汪！汪汪！',
   dazui: '大家快來看啊——！',
   liubanxian: '我掐指一算……你有血光之災。',
@@ -155,4 +182,24 @@ export function charSprite(key, size = 'md', bark) {
     el.classList.add('cs-poke');
   });
   return el;
+}
+
+/* ---- 場景插畫：給沒有人物的事件頁配畫面 ---- */
+export const SCENE_ART = {
+  'scene-spring': img_scene_spring,
+  'scene-well': img_scene_well,
+  'scene-furnace': img_scene_furnace,
+  'scene-chest': img_scene_chest,
+  'scene-wine': img_scene_wine,
+  'scene-bundle': img_scene_bundle,
+  'scene-gate': img_scene_gate,
+  'scene-snowroad': img_scene_snowroad,
+  'scene-gamble': img_scene_gamble,
+  'scene-herb': img_scene_herb,
+};
+
+export function sceneSprite(key) {
+  const src = SCENE_ART[key];
+  if (!src) return null;
+  return h('div', { cls: 'scenesprite' }, h('img', { src, alt: key, draggable: false }));
 }
