@@ -13,6 +13,7 @@ import {
 } from './combat.js';
 import { flashCard, FX, later } from '../ui/dom.js';
 import { fxDrawCards } from '../ui/fx.js';
+import { aiPick } from './ai.js';
 import { renderBattle } from '../ui/battleScreen.js';
 import { gameOver, winBattle } from './aftermath.js';
 
@@ -106,7 +107,6 @@ export function discard(i) {
   const ci = B.p.hand.splice(i, 1)[0]; log(`棄掉【${cname(ci)}】`, ci);
   if (B.p.hand.length <= G.handSize) endPlayerTurn(); else render();
 }
-const AI_ORDER = { '吐納': 0, '身法': 1, '神通': 1, '反制': 2, '雜念': 3, '武技': 4 };
 function enemyTurn() {
   const e = B.e, p = B.p;
   B.phase = 'enemy';
@@ -131,9 +131,7 @@ function enemyTurn() {
 function enemyStep() {
   const e = B.e, p = B.p;
   if (e.hp <= 0 || p.hp <= 0) { enemyEnd(); return; }
-  const ci = e.hand.slice()
-    .sort((a, b) => AI_ORDER[CARDS[a.id].type] - AI_ORDER[CARDS[b.id].type])
-    .find(x => canPlay(e, p, x));
+  const ci = aiPick(e, p, canPlay);
   if (!ci) { enemyEnd(); return; }
   e.hand.splice(e.hand.indexOf(ci), 1);
   const c = cost(CARDS[ci.id], ci.up, ci.free); e.ap -= c.ap; e.qi -= c.qi;

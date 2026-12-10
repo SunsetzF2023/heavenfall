@@ -8,7 +8,10 @@
 */
 import { R } from '../utils.js';
 
-const ok = () => typeof document !== 'undefined';
+let MUTED = 0;
+export const fxMute = on => { MUTED += on ? 1 : -1; if (MUTED < 0) MUTED = 0; };
+export const fxMuted = () => MUTED > 0;
+const ok = () => typeof document !== 'undefined' && !MUTED;
 let $fx = null;
 export function fxLayer() {
   if (!ok()) return null;
