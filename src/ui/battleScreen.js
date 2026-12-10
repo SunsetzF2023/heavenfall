@@ -5,6 +5,7 @@ import { SKILLS, SCHOOLS } from '../schools.js';
 import { canPlay, equippedList } from '../engine/combat.js';
 import { discard, endTurn, playerPlay, useBattleSkill } from '../engine/battle.js';
 import { bindTip, btn, cardBox, h, show } from './dom.js';
+import { charSprite, CHAR_ART } from './character.js';
 
 /* 卡名 → id 索引（同名卡會記多個 id；日誌中有打出紀錄時優先用實際卡） */
 const NAME2IDS = {};
@@ -70,7 +71,7 @@ export function renderBattle() {
   const res = u => h('div', { cls: 'res' }, pill(`護甲 ${u.armor}`, 'arm'), pill(`真氣 ${u.qi}`, 'qi'), pill(`行動力 ${u.ap}${u.isPlayer ? '' : '/' + u.apMax}`, 'ap'), showHen(u) ? pill(`痕 ${u.hen}/${u.henCap}`, 'hen') : null);
   const chips = u => stTxt(u).map(t => h('span', { cls: 'chip' }, t));
   const tag = B.def.boss ? '首領' : B.def.elite ? '精英' : '';
-  const avatar = (u, cls) => h('div', { cls: 'avatar ' + cls }, h('span', null, u.name.replace(/[\s・].*$/, '')[0]));
+  const avatar = (u, cls) => (cls === 'afoe' && CHAR_ART[B.key]) ? charSprite(B.key, 'md') : h('div', { cls: 'avatar ' + cls }, h('span', null, u.name.replace(/[\s・].*$/, '')[0]));
   const eBox = h('div', { cls: 'unit foe' + (B.def.boss ? ' boss' : B.def.elite ? ' elite' : '') },
     avatar(e, 'afoe'),
     h('div', { cls: 'uhead' }, h('span', { cls: 'uname' }, e.name, tag ? h('span', { cls: 'utag' }, tag) : null), h('span', { cls: 'dim' }, `Lv${e.lv}　每回合抽 ${e.draw} 張`)),

@@ -89,7 +89,7 @@ export function banditCamp() {
   ], [
     { t: '整理牌組／兵器', f: () => deckScreen(banditCamp) },
     { t: '殺上山寨！', f: () => startBattle('dadangjia', enterCity) },
-  ]);
+  ], 'dadangjia');
 }
 export function tournament() {
   eventScreen('武道大比・擂台', [
@@ -131,7 +131,7 @@ function bossIntro() {
   eventScreen('決賽', ['一路打到決賽，對面站著一個赤膊大漢，胸口紋著「鐵柱」兩個字。', line], [
     { t: '整理牌組／兵器', f: () => deckScreen(bossIntro) },
     { t: '上台！', f: () => startBattle('boss', ending) },
-  ]);
+  ], 'boss');
 }
 
 /* ---- 寒鴉・第一幕：村口（在 villageGate 裡插入台詞，見 map.js） ---- */
@@ -147,7 +147,7 @@ export function hanyaRoad() {
     '他抬起手，黑色羽毛在他掌心聚成一把刀：「我不能讓你過去。」',
   ], [
     { t: '「我爹跪過的地方，我不跪。」（迎戰）', f: () => startBattle('hanya', hanyaWon) },
-  ]);
+  ], 'hanya');
 }
 export function hanyaWon() {
   G.flags.hanya_beaten = true;
@@ -162,7 +162,7 @@ export function hanyaWon() {
     '（他留下了一枚黑色的羽毛）',
   ], [
     { t: '收下羽毛，繼續趕路（獲得「鴉羽」）', f: () => { G.deck.push(inst('yayu_card')); banditCamp(); } },
-  ]);
+  ], 'hanya');
 }
 /* 戰敗專用分支：寒鴉不殺你 */
 export function hanyaSpared() {
@@ -180,7 +180,7 @@ export function hanyaSpared() {
     '他放過的，好像不只是你。',
   ], [
     { t: '撐著站起來，繼續走（生命回到 1/4）', f: banditCamp },
-  ]);
+  ], 'hanya');
 }
 
 function ending() {
