@@ -31,18 +31,20 @@ export const ENEMIES2 = {
   jojo: { name: '替身使者 啾啾', lv: 5, hp: 30, ap: 1, qi: 1, draw: 2, deck: ['e_oula', 'e_wuda', 'e_wuda', 'e_pose', 'e_pose', 'e_tishen'], exp: 4, gold: [10, 14],
     onBattle: e => { e.st.crew = 1; }, onTurn: e => { if ((e.st.crew || 0) < 2) { e.st.crew = (e.st.crew || 0) + 1; log(`${e.name} 的替身重新凝聚了（護衛 ${e.st.crew}）`); } },
     intro: '「你，剛剛是不是想用『多段攻擊』？」（他身後浮現一個肌肉人形的虛影，拳頭正在發光）', after: 'jojo' },
+  hanya: { name: '問罪使 寒鴉', lv: 8, hp: 55, ap: 2, qi: 3, draw: 3, boss: true, deck: ['e_yayu', 'e_yayu', 'e_suolian', 'e_suolian', 'e_wenzuiyin', 'e_wenzuiyin', 'e_hanbi'], exp: 0, gold: [0, 0],
+    intro: '黑衣人肩頭的烏鴉歪著頭看你，像在打量一件祭品。「林家的事，二十年前就該了結。」' },
   // ---- 精英 ----
   wufan: { name: '悟飯糰', lv: 5, hp: 32, ap: 1, qi: 1, draw: 2, elite: true, deck: ['e_juqi', 'e_juqi', 'e_guipai', 'e_wuquan', 'e_wuquan', 'e_maodou'], exp: 4, gold: [12, 18],
     onTurn: e => { if (!e.st.sj && hpHalf(e)) { e.st.sj = 1; e.draw += 1; e.st.dmgScale = (e.st.dmgScale || 0) + 2; e.st.charge = (e.st.charge || 0) + 3; log(`${e.name} 的頭髮豎了起來——「超級賽芽人覺醒！」（抽牌 +1，傷害 +2）`); } },
     intro: '「我吃的飯糰，每一顆都是母親的愛！」（他的頭髮正在悄悄變色）' },
-  aoteman: { name: '奧特慢（限時三回合）', lv: 5, hp: 30, ap: 2, qi: 2, draw: 2, elite: true, deck: ['e_guangxian', 'e_aoquan', 'e_aoquan', 'e_aotiti', 'e_guangzhao'], exp: 4, gold: [12, 18],
+  aoteman: { name: '墮仙人 莫問天', lv: 5, hp: 30, ap: 2, qi: 2, draw: 2, elite: true, deck: ['e_guangxian', 'e_aoquan', 'e_aoquan', 'e_aotiti', 'e_guangzhao'], exp: 4, gold: [12, 18], after: 'aoteman',
     onBattle: e => { e.st.dmgScale = (e.st.dmgScale || 0) + 3; },
     onTurn: (e, p, n) => {
-      if (n === 3) log('他胸口的計時器開始閃爍：嗶——嗶——');
-      if (n >= 4 && !e.st.tired) { e.st.tired = 1; e.apMax = 1; e.draw = 1; e.st.dmgScale = 0; log(`${e.name} 的能量耗盡了！（行動力、抽牌、傷害全部下降）`); }
+      if (n === 3) log('他護在心口的最後一點仙光，開始碎裂了。');
+      if (n >= 4 && !e.st.tired) { e.st.tired = 1; e.apMax = 1; e.draw = 1; e.st.dmgScale = 0; log(`${e.name} 的殘存修為燒完了！（行動力、抽牌、傷害全部下降）`); }
       if (n >= 4) loseHp(e, 4);
     },
-    intro: '「修瓦——！」（他的能量只夠撐三回合，然後會變得非常、非常慢）' },
+    intro: '「別怕。我不是天宗派來的。」他笑得疲憊，「我只是……跟你爹一樣，從上面掉下來的人。殘存的修為只夠燒三回合——三回合後，我就是個廢人了。」（前三回合極強，之後迅速衰弱）' },
   baidan: { name: '進擊的巨蛋', lv: 5, hp: 36, ap: 1, qi: 0, draw: 2, elite: true, deck: ['e_dandazhuang', 'e_dandazhuang', 'e_zhuo', 'e_danke', 'e_judan'], exp: 4, gold: [12, 18],
     onTurn: e => {
       if (e.st.hatched) return;

@@ -11,7 +11,7 @@ import { btn, cardBox, h, para, say, show } from './ui/dom.js';
 import { startBattle } from './engine/battle.js';
 import { addDao, addWu } from './engine/aftermath.js';
 import { eventScreen } from './events.js';
-import { banditCamp, tournament } from './story.js';
+import { addClue, banditCamp, CLUES, hanyaRoad, tournament } from './story.js';
 import { PAGES2 } from './pages2.js';
 import { perkSummary } from './growth.js';
 
@@ -55,7 +55,7 @@ export const PAGES = {
   tiger: { name: '吊睛白額虎', kind: '精英', desc: '山崗上立著一塊告示牌。', go: done => startBattle('tiger', done) },
   erdangjia: { name: '黑風寨二當家', kind: '精英', desc: '路邊插著一面黑風寨的旗子。', go: done => startBattle('erdangjia', done) },
   gate: { name: '村口', kind: '劇情', desc: '村民都在村口等你。選了就出村（必打村口大鵝），村裡剩下的書頁不再回來。', sticky: true, go: () => { G.pagesDone++; villageGate(); } },
-  finale: { name: '黑風寨', kind: '首領', desc: '大當家 鐵山。通往武道城的官道被他們堵死了，打贏就進城，第一章結束。', sticky: true, go: () => { G.pagesDone++; banditCamp(); } },
+  finale: { name: '黑風寨', kind: '首領', desc: '大當家 鐵山。通往武道城的官道被他們堵死了，打贏就進城，第一章結束。', sticky: true, go: () => { G.pagesDone++; (G.flags.hanya_spared || G.flags.hanya_beaten) ? banditCamp() : hanyaRoad(); } },
   arena: { name: '武道大比・擂台', kind: '首領', desc: '新人大比的擂台：初選周通、決賽擂台霸主趙鐵柱。打完這個 Demo 結束。', sticky: true, go: () => { G.pagesDone++; tournament(); } },
   zhang: { name: '賣包子的張大哥', kind: '人物', desc: '熱氣騰騰的包子攤。', go: done => {
     const free = G.flags.beat_wangsan;
@@ -78,7 +78,7 @@ export const PAGES = {
       '「話說二十年前，天宗聖子一夜被廢，扔下界來——那可是百年不遇的奇才啊。」',
       '先生壓低聲音：「聽說那聖子臨下山前，把什麼東西藏在了凡人界。藏了什麼？沒人知道。」',
       G.flags.asked_shoe ? '你想起李家大嫂的話，心裡咯噔了一下。' : '你捏緊了包袱帶子。',
-    ], [{ t: '記下了（道心 +1）', f: () => { addDao(1); done(); } }]) },
+    ], [{ t: '記下了（道心 +1，獲得線索）', f: () => { addDao(1); addClue('c1'); done(); } }]) },
     { t: '離開', f: done },
   ]) },
   smith: { name: '鐵匠鋪', kind: '設施', desc: '老鐵匠能幫你把一招練得更純熟（升級卡）。', go: done => pickCardScreen('鐵匠鋪・升級', `升級一張牌（${G.smithCount ? `${G.smithCount * 5} 銀兩` : '第一次免費'}）`, () => G.deck.filter(c => !c.up), G.smithCount * 5, ci => { G.gold -= G.smithCount * 5; G.smithCount++; ci.up = true; setNotice(`升級了【${cname(ci)}】`); }, done) },
@@ -122,6 +122,10 @@ export function villageGate() {
   if (G.flags.accepted_wangshen) lines.push('王嬸擠出人群，把一籃雞蛋硬塞進你包袱：「路上吃。」');
   if (G.flags.heard_cunzhang) lines.push('村長爺爺拉住你，往包袱裡塞了一封發黃的舊信：「到了武道界，若遇上故人……替老朽問候一聲。」');
   if (G.flags.met_wangmama) lines.push('王家老母遠遠朝你揮手：「記得我家二狗——醬菜！」');
+  if (G.dao >= 3) lines.push('人群裡有人小聲說：「這孩子心善，老天保佑。」');
+  if (G.wu >= 3) lines.push('幾個以前笑過你的後生低下頭，不敢看你的眼睛。');
+  lines.push('村口的枯樹上，蹲著一個黑衣人，肩頭落著一隻烏鴉。他不攔你，只是看著你，像看一個還沒寫完的訃聞。');
+  lines.push('「林家的崽。」烏鴉啞啞地叫了一聲。「出村可以。往前的每一步——天宗，都看著。」你猛地回頭，樹上已經空了。');
   lines.push('話還沒說完，一聲鵝叫劃破長空——村口大鵝張開翅膀，擋住了唯一的出路。');
   eventScreen('村口', lines, [
     { t: '想出村，先過大鵝這關！', f: () => {
@@ -167,6 +171,7 @@ export function mapScreen() {
     show(h('h2', null, city ? '第二章　武道城・浮華' : `第一章　凡人界・求仙　—　${village ? '林家村' : '村外'}`),
       h('div', { cls: 'dim' }, `已走 ${G.pagesDone} 頁　${village ? '林家村' : city ? '武道城' : '村外'}還剩 ${G.pageDeck.length + G.pageShown.filter(k => k).length} 頁　${village ? '「村口」' : city ? '「擂台」' : '「黑風寨」'}一出現就能選，也可以先把其他書頁走完`),
       G.perks && perkSummary() ? h('div', { cls: 'dim' }, `天賦：${perkSummary()}`) : null,
+      h('div', { cls: 'dim' }, `父親之謎：線索 ${(G.clues || []).length}/4${(G.clues || []).length ? '（查看牌組頁可重讀）' : ''}`),
       notice ? h('div', { cls: 'box' }, notice) : null,
       h('div', { cls: 'box' }, h('div', { cls: 'dim' }, '選一頁前進：'), h('div', { cls: 'pages' }, pages)),
       h('div', { cls: 'box' }, btn('查看牌組／裝備兵器', () => deckScreen(mapScreen)),
@@ -184,6 +189,8 @@ export function deckScreen(back) {
       h('h3', null, `兵器（槽位 ${G.equipped.length}/${G.equipSlots}，點擊裝上／卸下；兵器不會進牌庫）`),
       h('div', { cls: 'box' }, eqs.length ? eqs.map(ci => { const on = G.equipped.includes(ci.uid);
         return cardBox(ci, () => { if (on) G.equipped = G.equipped.filter(x => x !== ci.uid); else if (G.equipped.length < G.equipSlots) G.equipped.push(ci.uid); render(); }, !on && G.equipped.length >= G.equipSlots, on ? '［已裝］' : ''); }) : '（沒有兵器）'),
+      (G.clues || []).length ? h('details', { cls: 'fold' }, h('summary', null, `父親之謎・線索（${G.clues.length}/4）`),
+        h('div', { cls: 'dim' }, G.clues.map(id => `【${CLUES[id].t}】${CLUES[id].d}`).join('\n\n'))) : null,
       btn('返回', back));
   });
   render();

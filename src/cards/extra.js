@@ -10,6 +10,7 @@ import { CARDS, COMMON_POOL, cname } from './index.js';
 const poolAtk = () => COMMON_POOL.filter(id => CARDS[id].type === '武技' && !CARDS[id].req && !CARDS[id].exile);
 
 export const EXTRA_CARDS = {
+  yayu_card: { name: '鴉羽', type: '武技', star: 2, text: u => `造成 ${v(u, 3, 5)} 傷害 ×2`, play: c => c.atk(v(c.u, 3, 5), { hits: 2 }) },
   // ---- 兵器（工作表） ----
   lianjia: { name: '連枷', type: '兵器', star: 2, text: u => `回合結束時，對手牌組每有 ${v(u, 4, 3)} 張牌，造成 1 穿刺傷害`, eq: { turnEnd: u => { const n = Math.floor(B.e.deck.length / v(u, 4, 3)); if (n) { log(`連枷揮出：${n} 穿刺傷害`); attack(B.p, B.e, n, { pierce: true }); } } } },
   tanggong: { name: '彈弓', type: '兵器', star: 2, text: u => `每使用 1 張身法牌，對手受 ${v(u, 1, 2)} 傷害`, eq: { onShenfa: u => attack(B.p, B.e, v(u, 1, 2)) } },
