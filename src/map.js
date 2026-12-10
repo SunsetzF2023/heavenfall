@@ -88,7 +88,7 @@ export const PAGES = {
   medicine: { name: '金瘡藥', kind: '寶物', desc: '路邊撿到的藥。', go: done => eventScreen('金瘡藥', ['一瓶沒開封的金瘡藥。'], [{ t: '用掉（回復 5 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 5); done(); } }, { t: '離開', f: done }], 'scene-herb') },
   bundle: { name: '包袱', kind: '寶物', desc: '不知誰落下的包袱。', go: done => {
     const ids = pick(cardPool(), 3);
-    eventScreen('包袱', ['裡面有幾本手抄的拳譜。'], ids.map(id => ({ t: `【${CARDS[id].name}】${stars(CARDS[id], 'scene-bundle')}〔${CARDS[id].type}〕${CARDS[id].text(false)}`, f: () => { G.deck.push(inst(id)); done(); } })).concat([{ t: '都不要，拿走裡面的 6 銀兩', f: () => { G.gold += 6; done(); } }]));
+    eventScreen('包袱', ['裡面有幾本手抄的拳譜。'], ids.map(id => ({ t: `【${CARDS[id].name}】${stars(CARDS[id])}〔${CARDS[id].type}〕${CARDS[id].text(false)}`, f: () => { G.deck.push(inst(id)); done(); } })).concat([{ t: '都不要，拿走裡面的 6 銀兩', f: () => { G.gold += 6; done(); } }]), 'scene-bundle');
   } },
   fork: { name: '岔路', kind: '岔路', desc: '把其他兩條路洗回去，重新抽 3 條。', fork: true },
   fortune: { name: '奇遇', kind: '奇遇', desc: '樹下有個打瞌睡的白鬍子老頭。', go: done => eventScreen('奇遇', ['「年輕人，我看你印堂……挺亮的。送你一樣東西吧。」'], [
