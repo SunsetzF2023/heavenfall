@@ -323,3 +323,6 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 .fxslashline.small{width:34px;height:3px}
 .fxslashline{position:absolute;background:linear-gradient(90deg,transparent,#fff,transparent);border-radius:2px;animation:slashfade .28s ease-out forwards;pointer-events:none;filter:drop-shadow(0 0 4px #fff)}
 @keyframes slashfade{0%{opacity:0;transform:scale(.6) rotate(var(--r,0deg))}30%{opacity:1}100%{opacity:0}}
+
+.musicbtn{position:fixed;top:10px;right:12px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid var(--line,#444);background:rgba(20,16,12,.8);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:transform .15s var(--ease);backdrop-filter:blur(6px)}
+.musicbtn:hover{transform:scale(1.1)}
