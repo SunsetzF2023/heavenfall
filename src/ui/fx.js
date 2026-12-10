@@ -237,3 +237,68 @@ export function fxCounterFire(delay = 0) {
     fxShake(3);
   }, delay);
 }
+
+/* ---- 卡牌專屬打擊特效變體 ---- */
+export function fxImpact(side, delay = 0) {
+  if (!ok()) return;
+  const p = unitPoint(side); if (!p) return;
+  const L = fxLayer(); if (!L) return;
+  setTimeout(() => {
+    const ring = h('div', { cls: 'fximpactring' });
+    ring.style.cssText = `left:${p.x}px;top:${p.y}px`;
+    L.append(ring);
+    fxParticles(p.x, p.y, '#c9b18a', 10, 70);
+    fxShake(5);
+    setTimeout(() => ring.remove(), 500);
+  }, delay);
+}
+
+export function fxLightning(side, delay = 0) {
+  if (!ok()) return;
+  const p = unitPoint(side); if (!p) return;
+  const L = fxLayer(); if (!L) return;
+  setTimeout(() => {
+    for (let i = 0; i < 3; i++) {
+      const bolt = h('div', { cls: 'fxbolt' });
+      bolt.style.cssText = `left:${p.x + (Math.random() - .5) * 50}px;top:${p.y - 90}px;height:${100 + Math.random() * 30}px;transform:rotate(${(Math.random() - .5) * 24}deg)`;
+      L.append(bolt);
+      setTimeout(() => bolt.remove(), 350);
+    }
+    fxParticles(p.x, p.y, '#aee2ff', 18, 100);
+    fxShake(7);
+  }, delay);
+}
+
+export function fxFireFx(side, delay = 0) {
+  if (!ok()) return;
+  const p = unitPoint(side); if (!p) return;
+  setTimeout(() => {
+    fxParticles(p.x, p.y + 10, '#ff7a3c', 20, 90);
+    fxParticles(p.x, p.y - 10, '#ffc46b', 10, 60);
+    fxShake(4);
+  }, delay);
+}
+
+export function fxBloodBurst(side, delay = 0) {
+  if (!ok()) return;
+  const p = unitPoint(side); if (!p) return;
+  setTimeout(() => {
+    fxParticles(p.x, p.y, '#c0392b', 16, 95);
+    fxParticles(p.x, p.y, '#7b1e14', 8, 60);
+  }, delay);
+}
+
+export function fxMultiShot(side, delay = 0, n = 4) {
+  if (!ok()) return;
+  const p = unitPoint(side); if (!p) return;
+  const L = fxLayer(); if (!L) return;
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const s = h('div', { cls: 'fxslashline small' });
+      const ang = Math.random() * 120 - 60;
+      s.style.cssText = `left:${p.x + (Math.random() - .5) * 60}px;top:${p.y + (Math.random() - .5) * 50}px;transform:rotate(${ang}deg)`;
+      L.append(s);
+      setTimeout(() => s.remove(), 280);
+    }, delay + i * 90);
+  }
+}

@@ -9,6 +9,7 @@ import { SCHOOLS } from '../schools.js';
 import { R } from '../utils.js';
 import { fxMuted } from './fx.js';
 import artWuji from '../assets/art-wuji.webp';
+import { CARD_ART } from '../cards/art.js';
 import artShenfa from '../assets/art-shenfa.webp';
 import artShentong from '../assets/art-shentong.webp';
 import artTuna from '../assets/art-tuna.webp';
@@ -50,7 +51,7 @@ export function cardBox(ci, onclick, dis, prefix) {
   if (c.qi) orbs.push(h('span', { cls: 'orb orb-qi', title: '真氣' }, c.qi));
   return h('button', { cls: `card t-${d.type} s${d.star || 0}${ci.up ? ' up' : ''}`, onclick, disabled: dis },
     prefix ? h('div', { cls: 'tag' }, prefix) : null,
-    h('div', { cls: 'cart', style: `background-image:url(${TYPE_ART[d.type] || artZanian})` },
+    h('div', { cls: 'cart', style: `background-image:url(${CARD_ART[ci.id] || TYPE_ART[d.type] || artZanian})` },
       orbs.length ? h('div', { cls: 'orbs' }, orbs) : null,
       h('div', { cls: 'cbanner' }, h('span', { cls: 'n' }, cname(ci)))),
     h('div', { cls: 'ctype' }, `${d.type}${d.star ? ' ' + stars(d) : ''}${ci.free ? '・免費' : ''}`),
@@ -70,7 +71,7 @@ export function flashCard(ci, side, who, hidden, fromRect) {
   const el = hidden
     ? h('div', { cls: 'fcard back ' + side }, h('div', { cls: 'who' }, who), h('div', { cls: 'n' }, '？？？'), h('div', { cls: 't' }, '〔反制・暗置〕'))
     : h('div', { cls: `fcard t-${d.type} ` + side },
-      h('div', { cls: 'fart', style: `background-image:url(${TYPE_ART[d.type] || artZanian})` }),
+      h('div', { cls: 'fart', style: `background-image:url(${CARD_ART[ci.id] || TYPE_ART[d.type] || artZanian})` }),
       h('div', { cls: 'who' }, who), h('div', { cls: 'n' }, cname(ci)),
       h('div', { cls: 't' }, `〔${d.type}${costStr(ci)}〕`), h('div', { cls: 'fx' }, d.text(ci.up)));
   el.style.cssText += `;left:${sx}px;top:${sy}px;width:${W}px;transform:scale(.55);opacity:0`;

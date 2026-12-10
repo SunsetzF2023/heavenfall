@@ -22,7 +22,7 @@ import { CFG } from '../config.js';
 import { B, G } from '../state.js';
 import { CARDS, cname, cost } from '../cards/index.js';
 import { flashCard } from '../ui/dom.js';
-import { fxArmorUp, fxCounterFire, fxDeathBlow, fxHeal, fxHenBurst, fxNumber, fxSlash, fxSpellHit } from '../ui/fx.js';
+import { fxArmorUp, fxBloodBurst, fxCounterFire, fxDeathBlow, fxFireFx, fxHeal, fxHenBurst, fxImpact, fxLightning, fxMultiShot, fxNumber, fxSlash, fxSpellHit } from '../ui/fx.js';
 
 export function log(s, ci) { if (B) B.log.push({ s, r: ci ? [{ name: cname(ci), id: ci.id, up: !!ci.up }] : null }); }
 export function mkUnit(o) { return Object.assign({ armor: 0, qi: 0, ap: 0, hen: 0, henCap: CFG.henCap, st: {}, traps: [], hand: [], pile: [], removed: [] }, o); }
@@ -114,6 +114,20 @@ export function applyDamage(src, tgt, d, pierce, mods) {
   if (mods.reflect && blocked > 0 && src) { src.hp -= blocked; log(`回震！${src.name} 受到 ${blocked} 傷害`); }
   return d;
 }
+
+/* 卡牌專屬打擊特效：依卡牌氣質分流（重拳/飛針/雷/火/血），其餘維持刀光與法術預設 */
+const FX_IMPACT = new Set(['quanjiao', 'lianhuan', 'feiti', 'wangbaquan', 'kuangbao', 'nuichui', 'saotang', 'popi', 'chongfeng', 'diushitou', 'xiaoshitou', 'zhuantou', 'jidan', 'geqian', 'chuanci', 'juedi']);
+const FX_MULTI = new Set(['meihuazhen', 'yuejizhen', 'yayu_card', 'heiyu', 'zaji', 'tiannv']);
+const FX_LIGHTNING = new Set(['luolei', 'wuji']);
+const FX_FIRE = new Set(['zonghuo']);
+const FX_BLOOD = new Set(['xianxue', 'xuemeigui', 'yaosui', 'lueduo']);
+const fxForCard = key =>
+  FX_IMPACT.has(key) ? fxImpact :
+  FX_MULTI.has(key) ? ((s, d) => fxMultiShot(s, d)) :
+  FX_LIGHTNING.has(key) ? fxLightning :
+  FX_FIRE.has(key) ? fxFireFx :
+  FX_BLOOD.has(key) ? fxBloodBurst : null;
+
 export function attack(src, tgt, base, o) {
   o = o || {};
   const hits = o.hits || 1, mods = o.mods || {};
@@ -131,7 +145,9 @@ export function attack(src, tgt, base, o) {
     if (mods.halve) d = Math.floor(d / 2);
     if (tgt.st.rubber && !o.pierce) d = Math.max(0, d - tgt.st.rubber);
     const fxSide = tgt.isPlayer ? 'me' : 'foe';
-    if (o.weapon) fxSlash(fxSide, 300 + i * 130, base * mult >= 8);
+    const fxP = fxForCard(o.fxkey);
+    if (fxP) fxP(fxSide, 300 + i * 130);
+    else if (o.weapon) fxSlash(fxSide, 300 + i * 130, base * mult >= 8);
     else fxSpellHit(fxSide, '#61afef', 300 + i * 130);
     total += applyDamage(src, tgt, d, o.pierce, mods);
     if (tgt.st.fanzhen && o.weapon) { log(`反震！`); applyDamage(tgt, src, tgt.st.fanzhen, false); }
@@ -207,7 +223,7 @@ export function resolveCard(me, foe, ci) {
     if (me.isPlayer && me.st.atkCount === 1) bonus += equipSum('firstAtkBonus') + ((G.perks && G.perks.firstStrike) || 0) * 2;
   }
   const ctx = { me, foe, u: ci.up, ci,
-    atk(base, o) { const r = attack(me, foe, base, Object.assign({ mods, bonus, weapon }, o || {})); mods = {}; bonus = 0; return r; } };
+    atk(base, o) { const r = attack(me, foe, base, Object.assign({ mods, bonus, weapon, fxkey: ci.id }, o || {})); mods = {}; bonus = 0; return r; } };
   const echoMe = d.type === '神通' && !d.exile && me.st.echo;
   d.play(ctx);
   if (echoMe) { me.st.echo = 0; me.hand.push(ci); log(`迴響！【${cname(ci)}】回到手牌`, ci); }
