@@ -9,9 +9,10 @@ const BASE = 220; // A3
 
 let ctx = null, master = null, scene = 'title', timer = null, beat = 0, started = false;
 
-let memMute = false;
+let memMute = null; // null = 未動過開關，跟隨儲存值；一旦切換過，以記憶體為準
 export function musicMuted() {
-  try { return localStorage.getItem('hf_mute') === '1'; } catch { return memMute; }
+  if (memMute !== null) return memMute;
+  try { return localStorage.getItem('hf_mute') === '1'; } catch { return false; }
 }
 export function toggleMute() {
   const next = !musicMuted();
