@@ -55,6 +55,7 @@ export function charSprite(key, size = 'md', bark) {
   const line = bark || CHAR_BARKS[key];
   const el = h('div', { cls: `charsprite cs-${size}` },
     h('div', { cls: 'cs-glow' }),
+    h('div', { cls: 'cs-shadow' }),
     h('img', { cls: 'cs-img', src, alt: key, draggable: false }),
     line && size !== 'sm' ? h('div', { cls: 'cs-bubble' }, line) : null);
   /* 點擊前撲一下 */
