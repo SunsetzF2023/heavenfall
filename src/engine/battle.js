@@ -12,6 +12,7 @@ import {
   heal, keepRatio, log, mkUnit, resolveCard, sweepHand, turnStartTick,
 } from './combat.js';
 import { flashCard, FX, later } from '../ui/dom.js';
+import { fxDrawCards } from '../ui/fx.js';
 import { renderBattle } from '../ui/battleScreen.js';
 import { gameOver, winBattle } from './aftermath.js';
 
@@ -66,7 +67,9 @@ function playerTurnStart() {
   if (p.st.apDown) { p.ap = Math.max(0, p.ap - p.st.apDown); log(`你被牽制，行動力 -${p.st.apDown}`); p.st.apDown = 0; }
   const keep = new Set(p.hand.concat(p.removed, p.traps.map(t => t.card)).map(c => c.uid));
   p.pile = shuffle(p.battleDeck.filter(c => !keep.has(c.uid)));
+  const hb = p.hand.length;
   draw(p, G.handSize + (B.turn === 1 && G.perks ? G.perks.openDraw || 0 : 0));
+  if (typeof document !== 'undefined') setTimeout(() => fxDrawCards(p.hand.length - hb, 'me'), 60);
   B.phase = 'player';
   if (p.st.stunned) log('你眼前一黑，這回合什麼牌都打不出……');
 }
@@ -77,7 +80,12 @@ export function playerPlay(i) {
   const c = cost(CARDS[ci.id], ci.up, ci.free);
   p.ap -= c.ap; p.qi -= c.qi; p.hand.splice(i, 1); ci.free = false;
   log(`▶ 你打出【${cname(ci)}】`, ci);
-  flashCard(ci, 'me', '你打出');
+  let rect = null;
+  if (typeof document !== 'undefined') {
+    const elc = document.querySelectorAll('.hand .card')[i];
+    if (elc) rect = elc.getBoundingClientRect();
+  }
+  flashCard(ci, 'me', '你打出', false, rect);
   resolveCard(p, B.e, ci);
   burnTick(p);
   if (CARDS[ci.id].exile) p.removed.push(ci);
@@ -114,7 +122,9 @@ function enemyTurn() {
   if (e.st.apDown) { e.ap = Math.max(0, e.ap - e.st.apDown); log(`${e.name} 被牽制，行動力 -${e.st.apDown}`); e.st.apDown = 0; }
   const keep = new Set(e.hand.concat(e.removed, e.traps.map(t => t.card)).map(c => c.uid));
   e.pile = shuffle(e.deck.filter(c => !keep.has(c.uid)));
+  const eb = e.hand.length;
   draw(e, e.draw);
+  if (typeof document !== 'undefined') setTimeout(() => fxDrawCards(e.hand.length - eb, 'foe'), 60);
   render();
   later(enemyStep, FX.step / 2);
 }

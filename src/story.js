@@ -17,7 +17,7 @@ export function titleScreen() {
   const pick1 = (name, g, quick) => () => { newGame(name, g); quick ? quickStart() : blessingScreen(); };
   const charCard = (name, role, line, g) => h('button', { cls: 'charcard', onclick: pick1(name, g, false) }, h('div', { cls: 'cn' }, name), h('div', { cls: 'cr' }, role), h('div', { cls: 'cl' }, line));
   setS(() => show(
-    h('div', { cls: 'title' }, h('h1', null, '天宗棄徒'), h('div', { cls: 'sub' }, '一場關於「為什麼」的旅途')),
+    h('div', { cls: 'titlehero' }, h('div', { cls: 'th-title' }, h('h1', null, '天宗棄徒'), h('div', { cls: 'th-sub' }, '一場關於「為什麼」的旅途'))),
     h('div', { cls: 'prologue' },
       say('父親臨終前只說了一句：「去天宗……替我問一句，為什麼。」'),
       say('他曾是天宗聖子，卻被廢去修為，丟在凡人界。二十年來，他再沒提過天宗兩個字。')),

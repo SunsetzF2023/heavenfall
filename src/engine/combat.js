@@ -22,6 +22,7 @@ import { CFG } from '../config.js';
 import { B, G } from '../state.js';
 import { CARDS, cname, cost } from '../cards/index.js';
 import { flashCard } from '../ui/dom.js';
+import { fxArmorUp, fxCounterFire, fxDeathBlow, fxHeal, fxHenBurst, fxNumber, fxSlash, fxSpellHit } from '../ui/fx.js';
 
 export function log(s, ci) { if (B) B.log.push({ s, r: ci ? [{ name: cname(ci), id: ci.id, up: !!ci.up }] : null }); }
 export function mkUnit(o) { return Object.assign({ armor: 0, qi: 0, ap: 0, hen: 0, henCap: CFG.henCap, st: {}, traps: [], hand: [], pile: [], removed: [] }, o); }
@@ -29,6 +30,8 @@ export function armor(u, n) {
   if (n <= 0) return;
   const g = Math.min(n, Math.max(0, CFG.armorCap - u.armor));
   u.armor += g; log(`${u.name} 獲得 ${g} 護甲（${u.armor}）`);
+  fxNumber(u.isPlayer ? 'me' : 'foe', '+' + g + ' 護甲', 'armor', 260);
+  fxArmorUp(u.isPlayer ? 'me' : 'foe', 260);
   if (u.isPlayer && g) equipHook('onArmor', g);
 }
 export function junk(u, id, n) {
@@ -44,7 +47,10 @@ export function gainCard(u, id) {
   if (u.isPlayer) { u.hand.push(ci); u.battleDeck.push(ci); log(`獲得【${cname(ci)}】入手`, ci); }
   else { u.deck.push(ci); log(`${u.name} 多了張【${cname(ci)}】`, ci); }
 }
-export function heal(u, n) { const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + n); log(`${u.name} 回復 ${u.hp - b} 生命`); }
+export function heal(u, n) {
+  const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + n); log(`${u.name} 回復 ${u.hp - b} 生命`);
+  if (u.hp - b > 0) { fxNumber(u.isPlayer ? 'me' : 'foe', '+' + (u.hp - b), 'heal', 260); fxHeal(u.isPlayer ? 'me' : 'foe', 260); }
+}
 export function loseHp(u, n) { if (n <= 0) return; u.hp -= n; log(`${u.name} 失去 ${n} 生命`); }
 export function gainQi(u, n) { u.qi += n; log(`${u.name} 真氣 +${n}（${u.qi}）`); }
 export function gainAp(u, n) { u.ap += n; log(`${u.name} 行動力 +${n}（${u.ap}）`); }
@@ -100,6 +106,10 @@ export function applyDamage(src, tgt, d, pierce, mods) {
   if (!pierce && tgt.armor > 0) { blocked = Math.min(tgt.armor, d); tgt.armor -= blocked; d -= blocked; }
   tgt.hp -= d;
   log(`${tgt.name} 受到 ${d} 傷害${blocked ? `（護甲擋下 ${blocked}）` : ''}${pierce ? '（穿刺）' : ''}`);
+  const tside = tgt.isPlayer ? 'me' : 'foe';
+  if (d > 0) fxNumber(tside, '-' + d, pierce ? 'pierce' : 'dmg', 300);
+  if (blocked > 0 && d === 0) fxNumber(tside, '擋下', 'block', 300);
+  if (tgt.hp <= 0) fxDeathBlow(tside, 380);
   if (src && src.isPlayer && src !== tgt && d > 0) equipHook('onDealt', d);
   if (mods.reflect && blocked > 0 && src) { src.hp -= blocked; log(`回震！${src.name} 受到 ${blocked} 傷害`); }
   return d;
@@ -120,6 +130,9 @@ export function attack(src, tgt, base, o) {
     let d = (base + (i === 0 ? bonus : 0) + (src.st.dmgUp || 0) + (o.weapon ? src.st.sharpen || 0 : 0)) * mult;
     if (mods.halve) d = Math.floor(d / 2);
     if (tgt.st.rubber && !o.pierce) d = Math.max(0, d - tgt.st.rubber);
+    const fxSide = tgt.isPlayer ? 'me' : 'foe';
+    if (o.weapon) fxSlash(fxSide, 300 + i * 130, base * mult >= 8);
+    else fxSpellHit(fxSide, '#61afef', 300 + i * 130);
     total += applyDamage(src, tgt, d, o.pierce, mods);
     if (tgt.st.fanzhen && o.weapon) { log(`反震！`); applyDamage(tgt, src, tgt.st.fanzhen, false); }
     if (o.weapon && src.passive === 'liuhen' && hits >= 2) addHen(tgt, 1, src);
@@ -137,9 +150,13 @@ export function addHen(t, n, src) {
     if (add) log(`${t.name} 被刻下 ${add} 痕（${t.hen}/${t.henCap}）`);
     add = 0; t.hen = 0;
     log(`爆痕！${t.name} 身上的痕炸開`);
+    fxHenBurst(t.isPlayer ? 'me' : 'foe', 320);
     applyDamage(null, t, t.henCap, true);
   }
-  if (add) log(`${t.name} 被刻下 ${add} 痕（${t.hen}/${t.henCap}）`);
+  if (add) {
+    log(`${t.name} 被刻下 ${add} 痕（${t.hen}/${t.henCap}）`);
+    fxNumber(t.isPlayer ? 'me' : 'foe', '+' + add + ' 痕', 'hen', 280);
+  }
 }
 export function zhan(c, half) {
   const h = c.foe.hen;
@@ -179,6 +196,7 @@ export function resolveCard(me, foe, ci) {
     if (ti >= 0) {
       const t = foe.traps.splice(ti, 1)[0];
       log(`${foe.name} 的反制【${cname(t.card)}】觸發！`, t.card);
+      fxCounterFire();
       flashCard(t.card, foe.isPlayer ? 'me' : 'foe', `${foe.name} 的反制觸發`);
       mods = CARDS[t.card.id].trap.fire({ me: foe, foe: me, u: t.card.up }) || {};
     }

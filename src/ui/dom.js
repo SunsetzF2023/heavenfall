@@ -7,6 +7,14 @@ import { CFG } from '../config.js';
 import { CARDS, cname, cost, costStr, stars } from '../cards/index.js';
 import { SCHOOLS } from '../schools.js';
 import { R } from '../utils.js';
+import artWuji from '../assets/art-wuji.webp';
+import artShenfa from '../assets/art-shenfa.webp';
+import artShentong from '../assets/art-shentong.webp';
+import artTuna from '../assets/art-tuna.webp';
+import artFanzhi from '../assets/art-fanzhi.webp';
+import artBingqi from '../assets/art-bingqi.webp';
+import artZanian from '../assets/art-zanian.webp';
+export const TYPE_ART = { '武技': artWuji, '身法': artShenfa, '神通': artShentong, '吐納': artTuna, '反制': artFanzhi, '兵器': artBingqi, '雜念': artZanian };
 
 const $app = () => document.getElementById('app');
 
@@ -36,32 +44,61 @@ export function statusBar() {
 }
 export function cardBox(ci, onclick, dis, prefix) {
   const d = CARDS[ci.id], c = cost(d, ci.up, ci.free);
-  const costTxt = [c.ap ? `行動${c.ap}` : '', c.qi ? `真氣${c.qi}` : ''].filter(Boolean).join('・');
+  const orbs = [];
+  if (c.ap) orbs.push(h('span', { cls: 'orb orb-ap', title: '行動力' }, c.ap));
+  if (c.qi) orbs.push(h('span', { cls: 'orb orb-qi', title: '真氣' }, c.qi));
   return h('button', { cls: `card t-${d.type} s${d.star || 0}${ci.up ? ' up' : ''}`, onclick, disabled: dis },
     prefix ? h('div', { cls: 'tag' }, prefix) : null,
-    h('div', { cls: 'chead' }, h('span', { cls: 'n' }, cname(ci)), costTxt ? h('span', { cls: 'cost' }, costTxt) : null),
+    h('div', { cls: 'cart', style: `background-image:url(${TYPE_ART[d.type] || artZanian})` },
+      orbs.length ? h('div', { cls: 'orbs' }, orbs) : null,
+      h('div', { cls: 'cbanner' }, h('span', { cls: 'n' }, cname(ci)))),
     h('div', { cls: 'ctype' }, `${d.type}${d.star ? ' ' + stars(d) : ''}${ci.free ? '・免費' : ''}`),
     h('div', { cls: 'ctext' }, d.text(ci.up)));
 }
 
 /* ---- 出牌動畫 ---- */
-export const FX = { hold: 700, step: 1100 };
+export const FX = { hold: 520, step: 1150 };
 let $stage = null;
-export function flashCard(ci, side, who, hidden) {
+export function flashCard(ci, side, who, hidden, fromRect) {
   if (typeof document === 'undefined') return;
-  if (!$stage) { $stage = document.createElement('div'); $stage.className = 'stage'; document.body.append($stage); }
   const d = CARDS[ci.id];
+  const W = 200, H = 120;
+  const cx = innerWidth / 2 - W / 2, cy = innerHeight * 0.3;
+  const sx = fromRect ? fromRect.left + fromRect.width / 2 - W / 2 : innerWidth / 2 - W / 2;
+  const sy = fromRect ? fromRect.top : (side === 'me' ? innerHeight - 140 : -H);
   const el = hidden
     ? h('div', { cls: 'fcard back ' + side }, h('div', { cls: 'who' }, who), h('div', { cls: 'n' }, '？？？'), h('div', { cls: 't' }, '〔反制・暗置〕'))
-    : h('div', { cls: 'fcard ' + side }, h('div', { cls: 'who' }, who), h('div', { cls: 'n' }, cname(ci)),
-      h('div', { cls: 't' }, `〔${d.type}${costStr(ci)}〕`), h('div', null, d.text(ci.up)));
-  $stage.append(el);
+    : h('div', { cls: `fcard t-${d.type} ` + side },
+      h('div', { cls: 'fart', style: `background-image:url(${TYPE_ART[d.type] || artZanian})` }),
+      h('div', { cls: 'who' }, who), h('div', { cls: 'n' }, cname(ci)),
+      h('div', { cls: 't' }, `〔${d.type}${costStr(ci)}〕`), h('div', { cls: 'fx' }, d.text(ci.up)));
+  el.style.cssText += `;left:${sx}px;top:${sy}px;width:${W}px;transform:scale(.55);opacity:0`;
+  document.body.append(el);
+  const tgtSide = side === 'me' ? 'foe' : 'me';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.style.transform = `translate(${cx - sx}px,${cy - sy}px) scale(1)`;
+    el.style.opacity = '1';
+  }));
   setTimeout(() => {
-    el.className += ' ash';
-    for (let i = 0; i < 26; i++) {
-      el.append(h('span', { cls: 'ashp', style: `left:${R(100)}%;top:${R(100)}%;animation-delay:${R(250)}ms;--dx:${R(160) - 80}px;--dy:${-40 - R(120)}px` }));
+    const isAtk = d.type === '武技' && !hidden;
+    const u = document.querySelector(tgtSide === 'me' ? '.unit.me' : '.unit.foe');
+    if (isAtk && u) {
+      const r = u.getBoundingClientRect();
+      const tx = r.left + r.width / 2 - W / 2 - cx, ty = r.top + r.height / 2 - cy;
+      el.style.transition = 'transform .22s cubic-bezier(.55,0,.85,.36),opacity .3s';
+      el.style.transform = `translate(${cx - sx + tx}px,${cy - sy + ty}px) scale(.25)`;
+      el.style.opacity = '0';
+      for (let i = 0; i < 18; i++) {
+        el.append(h('span', { cls: 'ashp', style: `left:${R(100)}%;top:${R(100)}%;animation-delay:${R(200)}ms;--dx:${R(160) - 80}px;--dy:${-40 - R(120)}px` }));
+      }
+      setTimeout(() => el.remove(), 420);
+    } else {
+      el.className += ' ash';
+      for (let i = 0; i < 26; i++) {
+        el.append(h('span', { cls: 'ashp', style: `left:${R(100)}%;top:${R(100)}%;animation-delay:${R(250)}ms;--dx:${R(160) - 80}px;--dy:${-40 - R(120)}px` }));
+      }
+      setTimeout(() => el.remove(), 1100);
     }
-    setTimeout(() => el.remove(), 1100);
   }, FX.hold);
 }
 /* 延遲執行：只在本場戰鬥仍是敵方回合時才生效（換場/回合結束自動作廢） */
