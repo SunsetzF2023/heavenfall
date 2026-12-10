@@ -347,3 +347,8 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 .evgrid .charsprite{justify-self:center}
 .evtext{display:flex;flex-direction:column;gap:8px}
 @media (max-width:720px){.evgrid{grid-template-columns:1fr}}
+
+/* 戰鬥面板左緣的立繪：台詞氣泡改從左緣向右延伸，避免被面板裁切 */
+.unit .cs-bubble{left:0;transform:translateX(0) translateY(8px) scale(.85)}
+.unit .cs-bubble::after{left:24px}
+.unit .charsprite:hover .cs-bubble{transform:translateX(0) translateY(0) scale(1)}
