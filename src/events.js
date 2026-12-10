@@ -8,8 +8,10 @@ import { btn, h, say, show } from './ui/dom.js';
 import { charSprite } from './ui/character.js';
 import { addDao, addWu, afterBattle } from './engine/aftermath.js';
 import { addClue } from './story.js';
+import { setScene } from './ui/music.js';
 
 export function eventScreen(title, lines, options, charKey) {
+  setScene('event');
   setS(() => show(h('h2', null, title),
     charKey ? h('div', { cls: 'center' }, charSprite(charKey, 'lg')) : null,
     lines.map(say), h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))));

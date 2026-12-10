@@ -11,6 +11,7 @@ import { startBattle } from './engine/battle.js';
 import { eventScreen } from './events.js';
 import { deckScreen, enterCity, mapScreen } from './map.js';
 import { newGame } from './game.js';
+import { setScene } from './ui/music.js';
 
 
 /* ================= 主線：父親之謎 =================
@@ -30,6 +31,7 @@ export function addClue(id) {
 }
 
 export function titleScreen() {
+  setScene('title');
   setG(null); setB(null);
   const pick1 = (name, g, quick) => () => { newGame(name, g); quick ? quickStart() : blessingScreen(); };
   const charCard = (name, role, line, g) => h('button', { cls: 'charcard', onclick: pick1(name, g, false) }, h('div', { cls: 'cn' }, name), h('div', { cls: 'cr' }, role), h('div', { cls: 'cl' }, line));

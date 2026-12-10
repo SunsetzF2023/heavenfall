@@ -15,6 +15,7 @@ import { eventScreen } from './events.js';
 import { addClue, banditCamp, CLUES, hanyaRoad, tournament } from './story.js';
 import { PAGES2 } from './pages2.js';
 import { perkSummary } from './growth.js';
+import { setScene } from './ui/music.js';
 
 export const PAGES = {
   dog: { name: '野狗', kind: '戰鬥', desc: '一條瘦狗齜著牙擋路。', go: done => startBattle('dog', done) },
@@ -164,6 +165,7 @@ export function enterCity() {
   ], [{ t: '走進城門', f: mapScreen }]);
 }
 export function mapScreen() {
+  setScene('map');
   const village = G.stage === 'village', city = G.stage === 'city';
   const mapSkills = (G.school ? SKILLS[G.school] : []).filter(s => s.where === 'map' && G.level >= s.lv);
   setS(() => {

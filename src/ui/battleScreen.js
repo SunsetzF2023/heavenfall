@@ -6,6 +6,7 @@ import { canPlay, equippedList } from '../engine/combat.js';
 import { discard, endTurn, playerPlay, useBattleSkill } from '../engine/battle.js';
 import { bindTip, btn, cardBox, h, show } from './dom.js';
 import { charSprite, CHAR_ART } from './character.js';
+import { setScene } from './music.js';
 
 /* 卡名 → id 索引（同名卡會記多個 id；日誌中有打出紀錄時優先用實際卡） */
 const NAME2IDS = {};
@@ -30,6 +31,7 @@ function logLine(l) {
 }
 
 export function renderBattle() {
+  setScene(B.def && B.def.boss ? 'boss' : 'battle');
   const { p, e } = B;
   const stTxt = u => {
     const s = [];
