@@ -172,7 +172,10 @@ export function beng(c) {
   return a;
 }
 export function equippedList() { return G.equipped.filter(uid => !(B && B.seized && B.seized.includes(uid))).map(uid => G.deck.find(c => c.uid === uid)).filter(Boolean).map(ci => ({ ci, d: CARDS[ci.id] })); }
-export function equipHook(k, ...args) { for (const { ci, d } of equippedList()) if (d.eq && d.eq[k]) d.eq[k](ci.up, ...args); }
+export let SIMU = 0;
+export const simuEnter = () => { SIMU++; };
+export const simuExit = () => { SIMU = Math.max(0, SIMU - 1); };
+export function equipHook(k, ...args) { if (SIMU) return; for (const { ci, d } of equippedList()) if (d.eq && d.eq[k]) d.eq[k](ci.up, ...args); }
 export function equipSum(k) { let s = 0; for (const { ci, d } of equippedList()) if (d.eq && d.eq[k]) s += d.eq[k](ci.up); return s; }
 export function keepRatio() { let r = 0.5; for (const { d } of equippedList()) if (d.eq && d.eq.keep) r = Math.max(r, d.eq.keep()); return r; }
 

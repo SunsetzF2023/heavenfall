@@ -7,6 +7,7 @@ import { CFG } from '../config.js';
 import { CARDS, cname, cost, costStr, stars } from '../cards/index.js';
 import { SCHOOLS } from '../schools.js';
 import { R } from '../utils.js';
+import { fxMuted } from './fx.js';
 import artWuji from '../assets/art-wuji.webp';
 import artShenfa from '../assets/art-shenfa.webp';
 import artShentong from '../assets/art-shentong.webp';
@@ -60,7 +61,7 @@ export function cardBox(ci, onclick, dis, prefix) {
 export const FX = { hold: 520, step: 1150 };
 let $stage = null;
 export function flashCard(ci, side, who, hidden, fromRect) {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || fxMuted()) return;
   const d = CARDS[ci.id];
   const W = 200, H = 120;
   const cx = innerWidth / 2 - W / 2, cy = innerHeight * 0.3;
