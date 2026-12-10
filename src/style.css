@@ -117,10 +117,16 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 .battle .main::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.55) 0%,rgba(10,8,6,.28) 40%,rgba(10,8,6,.72) 100%);pointer-events:none}
 .battle .main>*{position:relative;z-index:1}
 .unit{
-  position:relative;border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 66px;margin:8px 0;min-height:86px;
+  position:relative;border:1px solid var(--line);border-radius:14px;padding:8px 14px 8px 8px;margin:6px 0;min-height:0;
+  display:flex;gap:12px;align-items:center;
   background:linear-gradient(180deg,rgba(28,22,17,.88),rgba(18,14,11,.9));backdrop-filter:blur(8px);
   box-shadow:var(--shadow-1);transition:box-shadow .3s;
 }
+.unit .uava{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;min-width:88px}
+.unit .uinfo{flex:1;min-width:0}
+.unit .ehand{font-size:.78em;margin-top:2px}
+.unit .chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.unit .eqline{font-size:.78em;margin-top:2px}
 .unit.foe{border-color:rgba(224,108,117,.35);background:linear-gradient(180deg,rgba(40,20,22,.85),rgba(20,13,12,.9))}
 .unit.foe.elite{border-color:rgba(198,120,221,.5)}
 .unit.foe.boss{border-color:rgba(255,138,42,.6);box-shadow:0 0 22px rgba(255,138,42,.22),var(--shadow-1)}
@@ -307,7 +313,8 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 .cs-poke .cs-img{animation:csPoke .45s var(--ease-spring) !important}
 @keyframes csPoke{0%{transform:translateY(0) scale(1)}35%{transform:translateY(4px) scale(1.12,0.9)}70%{transform:translateY(-8px) scale(.96,1.05)}100%{transform:translateY(0) scale(1)}}
 /* 戰鬥中的敵人立繪 */
-.unit .charsprite{margin:-8px auto 2px;display:block}
+.unit .charsprite{margin:-4px auto 0;display:block;width:96px}
+.unit .avatar{margin:0;width:56px;height:56px;font-size:22px}
 .unit.fxhit .cs-img{animation:csWiggle .3s ease-in-out infinite,fxhitflash .5s !important}
 @media (prefers-reduced-motion:reduce){
   .cs-img{animation:none !important}
@@ -326,3 +333,17 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 
 .musicbtn{position:fixed;top:10px;right:12px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid var(--line,#444);background:rgba(20,16,12,.8);cursor:pointer;font-size:16px;display:grid;place-items:center;transition:transform .15s var(--ease);backdrop-filter:blur(6px)}
 .musicbtn:hover{transform:scale(1.1)}
+
+.log{font-size:.82em;line-height:1.45;max-height:70vh;overflow-y:auto}
+.log>div{padding:1px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.chip{font-size:.74em;padding:1px 6px}
+.unit .res{display:flex;gap:5px;margin:3px 0}
+.unit .pill{font-size:.78em;padding:1px 7px}
+.handwrap{margin-top:4px}
+.ctrl{display:flex;gap:8px;align-items:center;padding:8px 12px}
+
+/* 事件頁：有立繪時左右並排，填满宽度 */
+.evgrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-align:left}
+.evgrid .charsprite{justify-self:center}
+.evtext{display:flex;flex-direction:column;gap:8px}
+@media (max-width:720px){.evgrid{grid-template-columns:1fr}}
