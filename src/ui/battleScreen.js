@@ -70,12 +70,15 @@ export function renderBattle() {
   const res = u => h('div', { cls: 'res' }, pill(`護甲 ${u.armor}`, 'arm'), pill(`真氣 ${u.qi}`, 'qi'), pill(`行動力 ${u.ap}${u.isPlayer ? '' : '/' + u.apMax}`, 'ap'), showHen(u) ? pill(`痕 ${u.hen}/${u.henCap}`, 'hen') : null);
   const chips = u => stTxt(u).map(t => h('span', { cls: 'chip' }, t));
   const tag = B.def.boss ? '首領' : B.def.elite ? '精英' : '';
+  const avatar = (u, cls) => h('div', { cls: 'avatar ' + cls }, h('span', null, u.name.replace(/[\s・].*$/, '')[0]));
   const eBox = h('div', { cls: 'unit foe' + (B.def.boss ? ' boss' : B.def.elite ? ' elite' : '') },
+    avatar(e, 'afoe'),
     h('div', { cls: 'uhead' }, h('span', { cls: 'uname' }, e.name, tag ? h('span', { cls: 'utag' }, tag) : null), h('span', { cls: 'dim' }, `Lv${e.lv}　每回合抽 ${e.draw} 張`)),
     hpBar(e), res(e), h('div', null, chips(e)),
     h('div', { cls: 'dim' }, '手牌 ', e.hand.length ? e.hand.map(() => h('span', { cls: 'hback' })) : '無', e.traps.length ? `　暗置反制 ${e.traps.length} 張` : ''));
   const eqNames = equippedList().map(x => cname(x.ci)).join('、');
-  const pBox = h('div', { cls: 'unit' },
+  const pBox = h('div', { cls: 'unit me' },
+    avatar(p, 'ame'),
     h('div', { cls: 'uhead' }, h('span', { cls: 'uname' }, p.name, G.school ? h('span', { cls: 'utag' }, SCHOOLS[G.school].name) : null), h('span', { cls: 'dim' }, `牌庫 ${p.pile.length}・移除 ${p.removed.length}`)),
     hpBar(p), res(p), h('div', null, chips(p)),
     h('div', { cls: 'dim' }, p.traps.length ? `已暗置：${p.traps.map(t => cname(t.card)).join('、')}　` : '', eqNames ? `兵器：${eqNames}` : ''));
@@ -84,8 +87,16 @@ export function renderBattle() {
     handBox = h('div', { cls: 'box' }, h('div', null, `手牌超過上限 ${G.handSize}，點選要棄掉的牌（還要棄 ${p.hand.length - G.handSize} 張）：`),
       h('div', { cls: 'hand' }, p.hand.map((ci, i) => cardBox(ci, () => discard(i), false, '棄掉'))));
   } else {
-    handBox = h('div', { cls: 'box' }, h('div', { cls: 'dim' }, `手牌（上限 ${G.handSize}）${p.st.stunned ? '——你昏睡中，打不出牌' : ''}`),
-      h('div', { cls: 'hand' }, p.hand.map((ci, i) => cardBox(ci, () => playerPlay(i), !canPlay(p, e, ci)))));
+    const n = p.hand.length;
+    handBox = h('div', { cls: 'box handwrap' }, h('div', { cls: 'dim' }, `手牌（上限 ${G.handSize}）${p.st.stunned ? '——你昏睡中，打不出牌' : ''}`),
+      h('div', { cls: 'hand fan' }, p.hand.map((ci, i) => {
+        const card = cardBox(ci, () => playerPlay(i), !canPlay(p, e, ci));
+        const off = i - (n - 1) / 2;
+        card.style.setProperty('--rot', (off * 5.2) + 'deg');
+        card.style.setProperty('--fy', (Math.abs(off) * Math.abs(off) * 4.5) + 'px');
+        card.style.zIndex = 10 + i;
+        return card;
+      })));
   }
   const skills = (G.school ? SKILLS[G.school] : []).filter(s => s.where === 'battle' && G.level >= s.lv);
   const ctrl = h('div', { cls: 'box ctrl' },

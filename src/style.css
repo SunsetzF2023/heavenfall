@@ -1,115 +1,269 @@
-:root{--gold:#f0c674;--ink:#14110f;--panel:#1b1714;--line:#3d342b;--txt:#e8e0d0;--dim:#8a7d6b;
-  --wu:#e06c75;--shen:#98c379;--tong:#61afef;--tu:#56b6c2;--fan:#c678dd;--bing:#e5c07b;--za:#7f7a72}
+/* ================= 天宗棄徒 — Premium Dark Xianxia UI ================= */
+:root{
+  --gold:#e8c37a;--gold-hi:#f6d99a;--ink:#0c0a08;--panel:#181310;--line:rgba(232,195,122,.16);--line-soft:rgba(232,195,122,.09);
+  --txt:#ece3d2;--dim:#9a8b76;
+  --wu:#e06c75;--shen:#98c379;--tong:#61afef;--tu:#56b6c2;--fan:#c678dd;--bing:#e5c07b;--za:#7f7a72;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease-spring:cubic-bezier(.34,1.4,.44,1);
+  --shadow-1:0 2px 10px rgba(0,0,0,.4);
+  --shadow-2:0 10px 30px rgba(0,0,0,.55);
+}
 *{box-sizing:border-box}
-body{background:radial-gradient(ellipse at 50% -10%,#2a2018 0,#14110f 55%) fixed,#14110f;color:var(--txt);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;padding:12px;line-height:1.6}
-#app{max-width:1100px;margin:0 auto}
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -180px,rgba(232,195,122,.07),transparent 65%),
+    radial-gradient(900px 600px at 85% 110%,rgba(97,175,239,.05),transparent 60%),
+    radial-gradient(800px 500px at 8% 100%,rgba(198,120,221,.04),transparent 60%),
+    radial-gradient(ellipse at 50% -10%,#241b12 0,#0c0a08 55%) fixed,#0c0a08;
+  color:var(--txt);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;margin:0;padding:14px;line-height:1.6;
+}
+#app{max-width:1120px;margin:0 auto;position:relative}
 h1,h2,h3{margin:.4em 0;color:var(--gold);letter-spacing:.06em}
-h1{font-size:1.5em;font-weight:400;text-align:center;color:#d8ccb6;letter-spacing:.5em;text-indent:.5em;margin:.2em 0}
-h2{border-bottom:1px solid var(--line);padding-bottom:4px;background:linear-gradient(90deg,rgba(240,198,116,.12),transparent 60%)}
-button{background:linear-gradient(#2e2721,#231e19);color:var(--txt);border:1px solid #6b5a45;border-radius:8px;padding:7px 14px;margin:3px;cursor:pointer;font:inherit;transition:border-color .12s,transform .08s,background .12s}
-button:hover:not(:disabled){background:linear-gradient(#40362b,#2d251d);border-color:var(--gold)}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.4;cursor:default}
-button.primary{background:linear-gradient(#8a5a26,#6a4318);border-color:var(--gold);color:#fff3d6;font-weight:700;padding:9px 22px}
-button.primary:hover:not(:disabled){background:linear-gradient(#a06c30,#7c4f1e)}
-.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:linear-gradient(#1d1814,#171310);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+h1{font-size:1.6em;font-weight:400;text-align:center;letter-spacing:.5em;text-indent:.5em;margin:.2em 0;
+  background:linear-gradient(180deg,#f8e7c0,#d8a850);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{border-bottom:1px solid var(--line-soft);padding-bottom:5px;background:linear-gradient(90deg,rgba(232,195,122,.13),transparent 60%)}
+
+/* ---- 按鈕：hover 浮起 + 光澤掃過 + 按壓回饋 ---- */
+button{
+  position:relative;overflow:hidden;background:linear-gradient(180deg,#2c241c,#201a14);color:var(--txt);
+  border:1px solid rgba(232,195,122,.28);border-radius:10px;padding:8px 15px;margin:3px;cursor:pointer;font:inherit;
+  transition:transform .16s var(--ease),box-shadow .2s var(--ease),border-color .2s,background .2s,filter .2s;
+}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.09) 50%,transparent 60%);transform:translateX(-120%);transition:transform .5s var(--ease);pointer-events:none}
+button:hover:not(:disabled){transform:translateY(-1.5px);border-color:var(--gold);box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 12px rgba(232,195,122,.12);background:linear-gradient(180deg,#382e22,#261e16)}
+button:hover:not(:disabled)::after{transform:translateX(120%)}
+button:active:not(:disabled){transform:translateY(.5px) scale(.985);box-shadow:0 1px 6px rgba(0,0,0,.5)}
+button:disabled{opacity:.38;cursor:default}
+button.primary{background:linear-gradient(180deg,#96642a,#6f4917);border-color:var(--gold);color:#fff3d6;font-weight:700;padding:9px 24px;box-shadow:0 2px 12px rgba(150,100,42,.35)}
+button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7d531c);box-shadow:0 6px 20px rgba(150,100,42,.5)}
+
+/* ---- 面板 ---- */
+.box{
+  border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0;
+  background:linear-gradient(180deg,rgba(32,25,19,.92),rgba(20,16,12,.94));
+  box-shadow:var(--shadow-1),inset 0 1px 0 rgba(255,235,190,.04);backdrop-filter:blur(6px);
+  animation:boxin .3s var(--ease) backwards;
+}
+@keyframes boxin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .opts button{display:block;width:100%;margin:5px 0;text-align:left;padding:10px 14px}
 .dim{color:var(--dim);font-size:.9em}
-.say{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0;color:#d8ccb6;background:linear-gradient(90deg,rgba(240,198,116,.07),transparent)}
+.say{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0;color:#ddd0b8;background:linear-gradient(90deg,rgba(232,195,122,.08),transparent)}
 .hp{color:#e06c75}.qi{color:#61afef}.ap{color:#e5c07b}.hen{color:#c678dd}.arm{color:#98c379}.gold{color:#e5c07b}
 
 /* ---- 頂部狀態列 ---- */
-.sbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(20,16,13,.94);backdrop-filter:blur(4px);font-size:.88em}
+.sbar{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:7px 12px;
+  border:1px solid var(--line);border-radius:12px;background:rgba(14,11,9,.9);backdrop-filter:blur(10px);font-size:.88em;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .sbar .who{font-weight:700;color:var(--gold);margin-right:6px}
-.pill{display:inline-block;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:#120f0c;white-space:nowrap}
-.chip{display:inline-block;margin:2px 4px 2px 0;padding:0 8px;border:1px solid #5a4a38;border-radius:6px;background:#241c15;font-size:.8em;color:#d8ccb6}
+.pill{display:inline-block;padding:1px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(10,8,6,.7);white-space:nowrap;transition:border-color .2s}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:0 8px;border:1px solid rgba(232,195,122,.25);border-radius:6px;background:rgba(40,30,20,.7);font-size:.8em;color:#ddd0b8}
 
-/* ---- 卡牌 ---- */
-.card{position:relative;display:inline-flex;flex-direction:column;vertical-align:top;width:178px;min-height:132px;margin:5px;padding:8px 10px;text-align:left;white-space:normal;border-radius:10px;
-  background:linear-gradient(170deg,#2d251d,#1d1712);border:1px solid #5a4a38;border-top:4px solid var(--tc,#6b5a45);transition:transform .12s,box-shadow .12s}
-.card:hover:not(:disabled){transform:translateY(-4px);box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 0 1px var(--tc,var(--gold));background:linear-gradient(170deg,#352b21,#241c15)}
+/* ================= 卡牌 ================= */
+.card{
+  position:relative;display:inline-flex;flex-direction:column;vertical-align:top;width:168px;min-height:172px;margin:5px;padding:0 0 8px;text-align:left;white-space:normal;
+  border-radius:12px;background:linear-gradient(180deg,#241c14,#171209);border:1px solid rgba(232,195,122,.22);
+  transition:transform .18s var(--ease),box-shadow .22s var(--ease),border-color .2s;
+}
+.card:hover:not(:disabled){transform:translateY(-6px);box-shadow:var(--shadow-2),0 0 0 1px var(--tc,var(--gold)),0 0 22px color-mix(in srgb,var(--tc,var(--gold)) 30%,transparent);border-color:var(--tc,var(--gold))}
+.card:active:not(:disabled){transform:translateY(-2px) scale(.98)}
 .card.t-武技{--tc:var(--wu)}.card.t-身法{--tc:var(--shen)}.card.t-神通{--tc:var(--tong)}.card.t-吐納{--tc:var(--tu)}.card.t-反制{--tc:var(--fan)}.card.t-兵器{--tc:var(--bing)}.card.t-雜念{--tc:var(--za)}
-.card .chead{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.card .n{font-weight:700;font-size:1.02em}
-.card .cost{font-size:.72em;padding:0 7px;border:1px solid var(--tc);border-radius:10px;background:#0f0c0a;color:#f4ead4;white-space:nowrap}
-.card .ctype{font-size:.74em;color:var(--tc);letter-spacing:.08em;margin-top:1px}
-.card .ctext{font-size:.85em;color:#d8ccb6;margin-top:5px;flex:1}
-.card .tag{font-size:.74em;color:var(--gold);margin-bottom:2px}
-.card.s2{border-color:#8a7650}
-.card.s3{border-color:var(--gold);box-shadow:0 0 12px rgba(240,198,116,.3)}
-.card.up .n{color:var(--gold)}
-.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding-top:6px}
-.hand .card:not(:disabled){box-shadow:0 0 0 1px var(--tc)}
-.hand .card:disabled{filter:grayscale(.55) brightness(.75)}
+.cart{position:relative;height:60px;border-radius:11px 11px 0 0;background-size:cover;background-position:center 32%;border-bottom:1px solid color-mix(in srgb,var(--tc,#6b5a45) 55%,transparent)}
+.cart::before{content:"";position:absolute;inset:0;border-radius:11px 11px 0 0;background:linear-gradient(180deg,rgba(10,8,6,.15) 0%,rgba(10,8,6,0) 30%,rgba(23,18,9,.88) 100%)}
+.cbanner{position:absolute;left:0;right:0;bottom:2px;padding:0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.cbanner .n{font-weight:700;font-size:1.06em;color:#fdf3da;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6);letter-spacing:.04em}
+.orbs{position:absolute;top:5px;right:6px;display:flex;gap:4px;z-index:2}
+.orb{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;font-size:.78em;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;
+  box-shadow:0 1px 4px rgba(0,0,0,.7),inset 0 1px 2px rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.5)}
+.orb-ap{background:radial-gradient(circle at 32% 28%,#ffd98e,#b8801e 70%);border:1px solid #f0c674}
+.orb-qi{background:radial-gradient(circle at 32% 28%,#9cd1ff,#2a6cb8 70%);border:1px solid #61afef}
+.card .ctype{font-size:.74em;color:var(--tc);letter-spacing:.1em;margin:5px 10px 0}
+.card .ctext{font-size:.83em;color:#d5c8b2;margin:4px 10px 0;flex:1;line-height:1.5}
+.card .tag{font-size:.72em;color:var(--gold);position:absolute;top:-9px;left:8px;z-index:3;background:#241c14;padding:0 6px;border-radius:6px;border:1px solid var(--line)}
+.card.s2{border-color:rgba(232,195,122,.45)}
+.card.s3{border-color:var(--gold);box-shadow:0 0 14px rgba(232,195,122,.3)}
+.card.s3 .cart{box-shadow:inset 0 -8px 16px rgba(232,195,122,.2)}
+.card.up .cbanner .n{color:var(--gold-hi)}
+.card:disabled{filter:grayscale(.55) brightness(.7)}
+
+/* ---- 手牌：扇形展開（月圓之夜式） ---- */
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding-top:6px}
+.hand.fan{flex-wrap:nowrap;padding:26px 0 12px;min-height:196px;align-items:flex-end}
+.hand.fan .card{
+  margin:0 -26px;flex:0 0 auto;
+  transform:rotate(var(--rot,0deg)) translateY(var(--fy,0px));transform-origin:50% 130%;
+  transition:transform .2s var(--ease-spring),box-shadow .2s var(--ease),border-color .2s,filter .2s;
+}
+.hand.fan .card:hover:not(:disabled){transform:rotate(0deg) translateY(-30px) scale(1.09);z-index:100!important;box-shadow:0 16px 36px rgba(0,0,0,.65),0 0 0 1px var(--tc,var(--gold)),0 0 26px color-mix(in srgb,var(--tc,var(--gold)) 40%,transparent)}
+.hand .card:not(:disabled){box-shadow:0 0 0 1px color-mix(in srgb,var(--tc) 40%,transparent)}
+.handwrap{background:linear-gradient(180deg,rgba(24,19,14,.6),rgba(16,12,9,.9))}
 
 /* ---- 書頁地圖 ---- */
 .pages{display:flex;flex-wrap:wrap;gap:12px}
-.page{flex:1 1 230px;max-width:340px;min-height:104px;padding:12px 14px;text-align:left;border-radius:12px;border:1px solid #5a4a38;border-left:6px solid var(--kc,#6b5a45);
-  background:linear-gradient(160deg,#2b231c,#1c1611)}
-.page:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.page{flex:1 1 230px;max-width:340px;min-height:104px;padding:12px 14px;text-align:left;border-radius:12px;border:1px solid var(--line);border-left:5px solid var(--kc,#6b5a45);
+  background:linear-gradient(160deg,#2b231b,#1a1410);transition:transform .18s var(--ease),box-shadow .22s var(--ease),border-color .2s}
+.page:hover:not(:disabled){transform:translateY(-4px);box-shadow:var(--shadow-2);border-color:var(--kc)}
 .page .kind{font-size:.78em;letter-spacing:.12em;color:var(--kc,var(--dim))}
 .page .n{font-weight:700;font-size:1.1em;margin:2px 0 4px}
-.page[data-kind="戰鬥"]{--kc:#e06c75}.page[data-kind="精英"]{--kc:#c678dd}.page[data-kind="首領"]{--kc:#ff8a2a;box-shadow:0 0 14px rgba(255,138,42,.3)}
+.page[data-kind="戰鬥"]{--kc:#e06c75}.page[data-kind="精英"]{--kc:#c678dd}.page[data-kind="首領"]{--kc:#ff8a2a;box-shadow:0 0 16px rgba(255,138,42,.28)}
 .page[data-kind="商店"],.page[data-kind="賭局"]{--kc:#e5c07b}.page[data-kind="設施"]{--kc:#56b6c2}.page[data-kind="人物"],.page[data-kind="劇情"]{--kc:#61afef}
 .page[data-kind="寶物"],.page[data-kind="奇遇"]{--kc:#98c379}.page[data-kind="流派"]{--kc:#f0c674}.page[data-kind="岔路"]{--kc:#8a7d6b}
 
-/* ---- 戰鬥畫面 ---- */
+/* ================= 戰鬥畫面 ================= */
 .battle{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
-.unit{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:linear-gradient(#1f1915,#171310)}
-.unit.foe{border-color:#6b3a3e;background:linear-gradient(#26181a,#171110)}
-.unit.foe.elite{border-color:#8a4fa0}.unit.foe.boss{border-color:#ff8a2a;box-shadow:0 0 18px rgba(255,138,42,.25)}
+.battle .main{
+  position:relative;border-radius:16px;padding:10px 14px;overflow:hidden;
+  background:url('./assets/bg-battle.webp') center 22%/cover no-repeat;
+  box-shadow:inset 0 0 0 1px var(--line),0 8px 40px rgba(0,0,0,.5);
+}
+.battle .main::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.55) 0%,rgba(10,8,6,.28) 40%,rgba(10,8,6,.72) 100%);pointer-events:none}
+.battle .main>*{position:relative;z-index:1}
+.unit{
+  position:relative;border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 66px;margin:8px 0;min-height:86px;
+  background:linear-gradient(180deg,rgba(28,22,17,.88),rgba(18,14,11,.9));backdrop-filter:blur(8px);
+  box-shadow:var(--shadow-1);transition:box-shadow .3s;
+}
+.unit.foe{border-color:rgba(224,108,117,.35);background:linear-gradient(180deg,rgba(40,20,22,.85),rgba(20,13,12,.9))}
+.unit.foe.elite{border-color:rgba(198,120,221,.5)}
+.unit.foe.boss{border-color:rgba(255,138,42,.6);box-shadow:0 0 22px rgba(255,138,42,.22),var(--shadow-1)}
+.avatar{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.5em;font-weight:700;color:#fdf3da;
+  animation:avbreathe 3.2s ease-in-out infinite;text-shadow:0 1px 3px rgba(0,0,0,.8);
+}
+.avatar.ame{background:radial-gradient(circle at 34% 30%,#3d5c38,#1d2b18 75%);box-shadow:0 0 0 2px rgba(152,195,121,.55),0 0 16px rgba(152,195,121,.25)}
+.avatar.afoe{background:radial-gradient(circle at 34% 30%,#6b2f33,#31116 75%);background:radial-gradient(circle at 34% 30%,#6b2f33,#311516 75%);box-shadow:0 0 0 2px rgba(224,108,117,.55),0 0 16px rgba(224,108,117,.3)}
+.boss .avatar.afoe{box-shadow:0 0 0 2px #ff8a2a,0 0 24px rgba(255,138,42,.55);animation:avbreathe 2.2s ease-in-out infinite}
+@keyframes avbreathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .unit .uhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .unit .uname{font-size:1.15em;font-weight:700;color:var(--gold)}
 .unit.foe .uname{color:#f2a0a6}
 .utag{font-size:.75em;padding:0 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px}
-.hpbar{position:relative;height:20px;margin:6px 0;border-radius:10px;background:#0f0c0a;border:1px solid #4a3d31;overflow:hidden}
-.hpbar .fill{height:100%;background:linear-gradient(90deg,#b8434d,#e06c75);transition:width .35s}
+.hpbar{position:relative;height:20px;margin:6px 0;border-radius:10px;background:rgba(8,6,5,.85);border:1px solid rgba(232,195,122,.2);overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.hpbar .fill{height:100%;background:linear-gradient(90deg,#a83a45,#e06c75);transition:width .45s var(--ease);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -6px 10px rgba(0,0,0,.3)}
 .hpbar .fill.me{background:linear-gradient(90deg,#4f8f4a,#98c379)}
 .hpbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:.8em;font-weight:700;text-shadow:0 1px 2px #000}
 .res{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.hback{display:inline-block;width:12px;height:17px;margin-right:2px;border:1px solid #6b5a45;border-radius:2px;background:repeating-linear-gradient(45deg,#2a211a 0 4px,#221a14 4px 8px);vertical-align:-4px}
-.ctrl{position:sticky;bottom:8px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:rgba(20,16,13,.92);backdrop-filter:blur(4px)}
-.side{position:sticky;top:56px}
-.log{font-size:.88em;color:#c9bca6;max-height:560px;overflow:auto;white-space:pre-wrap}
-.log div{padding:1px 0;border-bottom:1px dotted #2a231c}
-.cref{color:var(--gold);border-bottom:1px dashed #6b5a45;cursor:help}
-.ctip{display:none;position:fixed;z-index:30;width:230px;padding:8px 10px;border:1px solid var(--gold);border-radius:8px;background:#241d16;box-shadow:0 4px 18px rgba(0,0,0,.65);font-size:.85em;pointer-events:none;white-space:normal}
+.hback{display:inline-block;width:12px;height:17px;margin-right:2px;border:1px solid rgba(232,195,122,.35);border-radius:2px;background:repeating-linear-gradient(45deg,#2a211a 0 4px,#221a14 4px 8px);vertical-align:-4px}
+.ctrl{position:sticky;bottom:8px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:rgba(14,11,9,.94);backdrop-filter:blur(8px)}
+.side{position:sticky;top:64px}
+.log{font-size:.88em;color:#c9bca6;max-height:560px;overflow:auto;white-space:pre-wrap;scrollbar-width:thin}
+.log div{padding:1px 0;border-bottom:1px dotted rgba(232,195,122,.1)}
+.cref{color:var(--gold);border-bottom:1px dashed rgba(232,195,122,.4);cursor:help}
+.ctip{display:none;position:fixed;z-index:30;width:230px;padding:9px 11px;border:1px solid var(--gold);border-radius:10px;background:rgba(26,20,14,.97);box-shadow:var(--shadow-2);font-size:.85em;pointer-events:none;white-space:normal}
 .ctip .n{font-weight:bold;color:var(--gold)}
 .ctip .t{font-size:.8em;color:#b9a88f}
-@media (max-width:860px){.battle{grid-template-columns:1fr}.side{position:static}.log{max-height:220px}.card{width:calc(50% - 12px)}}
+@media (max-width:860px){.battle{grid-template-columns:1fr}.side{position:static}.log{max-height:220px}.card{width:calc(50% - 12px)}.hand.fan .card{margin:0 -34px;width:150px}}
 
-/* ---- 出牌動畫 ---- */
-.stage{position:fixed;left:0;right:0;top:28%;display:grid;justify-content:center;pointer-events:none;z-index:10}
-.fcard{grid-area:1/1;position:relative;width:200px;min-height:120px;padding:10px 12px;border-radius:10px;background:#2a211a;border:2px solid var(--gold);box-shadow:0 0 24px rgba(240,198,116,.45);animation:fin .25s ease-out}
-.fcard.foe{border-color:#e06c75;box-shadow:0 0 24px rgba(224,108,117,.5)}
-.fcard.back{background:repeating-linear-gradient(45deg,#2a211a 0 8px,#221a14 8px 16px)}
-.fcard .who{font-size:.78em;color:#b9a88f}.fcard .n{font-weight:bold;font-size:1.15em;color:var(--gold)}.fcard .t{font-size:.82em;color:#b9a88f}
-.fcard.ash{animation:burn .9s ease-in forwards}
+/* ================= 出牌演出（fixed 舞台） ================= */
+.fcard{
+  position:fixed;z-index:60;min-height:120px;padding:0 0 10px;border-radius:12px;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,#2a2118,#191309);border:1.5px solid var(--gold);
+  box-shadow:0 12px 44px rgba(0,0,0,.7),0 0 30px color-mix(in srgb,var(--tc,var(--gold)) 45%,transparent);
+  transition:transform .3s var(--ease),opacity .3s var(--ease),filter .4s;
+}
+.fcard.t-武技{--tc:var(--wu)}.fcard.t-身法{--tc:var(--shen)}.fcard.t-神通{--tc:var(--tong)}.fcard.t-吐納{--tc:var(--tu)}.fcard.t-反制{--tc:var(--fan)}.fcard.t-兵器{--tc:var(--bing)}.fcard.t-雜念{--tc:var(--za)}
+.fcard.foe{border-color:#e06c75}
+.fcard.back{background:repeating-linear-gradient(45deg,#2a211a 0 8px,#221a14 8px 16px);padding:10px 12px}
+.fcard .fart{height:52px;background-size:cover;background-position:center 32%;border-bottom:1px solid color-mix(in srgb,var(--tc,#6b5a45) 55%,transparent);margin-bottom:6px}
+.fcard .who{font-size:.78em;color:#b9a88f;padding:0 12px}
+.fcard .n{font-weight:bold;font-size:1.15em;color:var(--gold-hi);padding:0 12px;text-shadow:0 1px 3px #000}
+.fcard .t{font-size:.8em;color:var(--tc,#b9a88f);padding:0 12px}
+.fcard .fx{font-size:.8em;color:#d5c8b2;padding:0 12px}
+.fcard.ash{animation:burn .85s ease-in forwards}
 .ashp{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffb35c;box-shadow:0 0 6px #ff8a2a;opacity:0;animation:fly 1s ease-out forwards}
-@keyframes fin{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:none;opacity:1}}
-@keyframes burn{0%{filter:none}35%{filter:sepia(1) saturate(3) brightness(1.3);box-shadow:0 0 30px #ff8a2a}100%{filter:grayscale(1) brightness(.3) blur(3px);opacity:0;transform:translateY(-24px) scale(1.04)}}
+@keyframes burn{0%{filter:none}35%{filter:sepia(1) saturate(3) brightness(1.3);box-shadow:0 0 34px #ff8a2a}100%{filter:grayscale(1) brightness(.3) blur(3px);opacity:0;transform:translateY(-26px) scale(1.04)}}
 @keyframes fly{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3);background:#555}}
+
+/* ================= FX 覆蓋層 ================= */
+#fxlayer{position:fixed;inset:0;pointer-events:none;z-index:55}
+.fxnum{
+  position:fixed;transform:translate(-50%,0);font-weight:900;font-size:1.5em;pointer-events:none;z-index:56;
+  text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 14px currentColor;animation:fxrise 1.2s var(--ease) forwards;letter-spacing:.02em;
+}
+.fx-dmg{color:#ff7a85;font-size:1.7em}
+.fx-pierce{color:#d79aff;font-size:1.7em}
+.fx-heal{color:#98e37f}
+.fx-armor{color:#a5d6a7;font-size:1.1em}
+.fx-block{color:#b8c4cc;font-size:1.1em}
+.fx-hen{color:#c678dd;font-size:1.2em}
+.fx-henbig{color:#e6a5f5;font-size:1.9em}
+@keyframes fxrise{
+  0%{opacity:0;transform:translate(-50%,8px) scale(.5)}
+  12%{opacity:1;transform:translate(-50%,0) scale(1.25)}
+  26%{transform:translate(-50%,-6px) scale(1)}
+  75%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-64px) scale(.94)}
+}
+.fxp{position:fixed;border-radius:50%;pointer-events:none;animation:fxpart .8s ease-out forwards}
+@keyframes fxpart{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+.fxslash{
+  position:fixed;height:5px;border-radius:3px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#fff8e8 30%,#ffd98e 50%,#fff8e8 70%,transparent);
+  box-shadow:0 0 18px rgba(255,200,110,.9),0 0 4px #fff;animation:fxslashk .42s ease-out forwards;transform-origin:center;
+}
+@keyframes fxslashk{0%{opacity:0;scale:0 .4}18%{opacity:1;scale:1.1 1.6}60%{opacity:1;scale:1 1}100%{opacity:0;scale:1 .5;filter:blur(2px)}}
+.fxring{
+  position:fixed;width:30px;height:30px;border-radius:50%;border:3px solid #fff;transform:translate(-50%,-50%);
+  pointer-events:none;animation:fxringk .6s ease-out forwards;
+}
+@keyframes fxringk{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(5)}}
+.fxshield{
+  position:fixed;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  border:2px solid rgba(152,195,121,.8);box-shadow:0 0 24px rgba(152,195,121,.5),inset 0 0 30px rgba(152,195,121,.25);
+  animation:fxshieldk .65s ease-out forwards;
+}
+@keyframes fxshieldk{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+.fxdraw{
+  position:fixed;width:36px;height:50px;border-radius:5px;pointer-events:none;z-index:56;
+  border:1.5px solid rgba(232,195,122,.6);background:repeating-linear-gradient(45deg,#33281c 0 5px,#251c13 5px 10px);
+  box-shadow:0 4px 12px rgba(0,0,0,.6);transition:transform .55s var(--ease),opacity .55s;
+}
+.fxwhite{position:fixed;inset:0;background:#fff;pointer-events:none;animation:fxwhitek .5s ease-out forwards}
+@keyframes fxwhitek{0%{opacity:0}15%{opacity:.75}100%{opacity:0}}
+.fxcounter{position:fixed;inset:0;pointer-events:none;animation:fxcounterk .48s ease-out forwards;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(198,120,221,.4) 100%)}
+@keyframes fxcounterk{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.unit.fxhit{animation:fxhitk .45s ease-out}
+@keyframes fxhitk{0%{filter:brightness(2) sepia(1) hue-rotate(-40deg) saturate(3)}100%{filter:none}}
+.unit.fxheal{animation:fxhealk .65s ease-out}
+@keyframes fxhealk{0%{box-shadow:0 0 0 rgba(152,195,121,0)}30%{box-shadow:0 0 30px rgba(152,195,121,.6)}100%{box-shadow:0 0 0 rgba(152,195,121,0)}}
+.fxshake{animation:fxshakek .4s ease-out}
+@keyframes fxshakek{
+  0%,100%{transform:none}
+  15%{transform:translate(var(--shx,4px),calc(var(--shx,4px) * -.6))}
+  35%{transform:translate(calc(var(--shx,4px) * -.8),calc(var(--shx,4px) * .5))}
+  55%{transform:translate(calc(var(--shx,4px) * .5),calc(var(--shx,4px) * -.3))}
+  75%{transform:translate(calc(var(--shx,4px) * -.3),calc(var(--shx,4px) * .2))}
+}
 
 /* ---- 戰利品盲盒 ---- */
 .lootstage{position:fixed;left:0;right:0;top:16%;display:grid;justify-content:center;pointer-events:none;z-index:10}
 .lootfly{grid-area:1/1;width:46px;height:64px;border-radius:6px;background:repeating-linear-gradient(45deg,#2a211a 0 6px,#221a14 6px 12px);border:1px solid #6b5a45;animation:flyin .75s ease-in forwards;opacity:0}
-.lootbox{grid-area:1/1;width:120px;height:120px;border:3px solid var(--gold);border-radius:12px;background:linear-gradient(160deg,#3a2c1c,#241a10);display:grid;place-items:center;font-size:30px;color:var(--gold);box-shadow:0 0 20px rgba(240,198,116,.25);pointer-events:auto;cursor:pointer;user-select:none}
+.lootbox{grid-area:1/1;width:120px;height:120px;border:3px solid var(--gold);border-radius:12px;background:linear-gradient(160deg,#3a2c1c,#241a10);display:grid;place-items:center;font-size:30px;color:var(--gold);box-shadow:0 0 20px rgba(232,195,122,.25);pointer-events:auto;cursor:pointer;user-select:none}
 .lootbox.ready{animation:boxpulse 1.1s ease-in-out infinite}
 .lootbox.shake{animation:boxshake .9s ease-in-out,boxglow .9s ease-in-out}
 .lootbox.boom{animation:lootboom .45s ease-in forwards}
 .lootrow{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:18px 0 10px;perspective:900px}
-.lootcard{position:relative;width:210px;min-height:140px;padding:10px 12px;text-align:left;border-radius:12px;background:linear-gradient(170deg,#32281f,#211a14);border:2px solid var(--tc,var(--gold));box-shadow:0 0 36px rgba(240,198,116,.55);animation:revealspin 1s ease-out backwards;animation-delay:var(--d,0s)}
+.lootcard{position:relative;width:210px;min-height:140px;padding:10px 12px;text-align:left;border-radius:12px;background:linear-gradient(170deg,#32281f,#211a14);border:2px solid var(--tc,var(--gold));box-shadow:0 0 36px rgba(232,195,122,.55);animation:revealspin 1s ease-out backwards;animation-delay:var(--d,0s);transition:transform .18s var(--ease),box-shadow .2s}
 .lootcard:hover:not(:disabled){transform:translateY(-6px) scale(1.04);box-shadow:0 0 50px rgba(255,200,100,.9)}
 .lootcard .who{font-size:.78em;color:#b9a88f}.lootcard .n{font-weight:700;font-size:1.15em;color:var(--gold)}.lootcard .t{font-size:.82em;color:var(--tc,#b9a88f)}
 .lootcard.t-武技{--tc:var(--wu)}.lootcard.t-身法{--tc:var(--shen)}.lootcard.t-神通{--tc:var(--tong)}.lootcard.t-吐納{--tc:var(--tu)}.lootcard.t-反制{--tc:var(--fan)}.lootcard.t-兵器{--tc:var(--bing)}
-@keyframes boxpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 34px rgba(240,198,116,.6)}}
+@keyframes boxpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 34px rgba(232,195,122,.6)}}
 @keyframes boxshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-6deg) translateX(-6px)}30%{transform:rotate(6deg) translateX(6px)}45%{transform:rotate(-8deg)}60%{transform:rotate(8deg) translateY(-4px)}75%{transform:rotate(-4deg)}}
-@keyframes boxglow{0%{box-shadow:0 0 20px rgba(240,198,116,.25)}50%{box-shadow:0 0 60px rgba(255,180,80,.95)}100%{box-shadow:0 0 20px rgba(240,198,116,.25)}}
+@keyframes boxglow{0%{box-shadow:0 0 20px rgba(232,195,122,.25)}50%{box-shadow:0 0 60px rgba(255,180,80,.95)}100%{box-shadow:0 0 20px rgba(232,195,122,.25)}}
 @keyframes flyin{from{opacity:1;transform:translate(var(--sx),var(--sy)) scale(1)}to{opacity:0;transform:translate(0,0) scale(.2)}}
 @keyframes lootboom{0%{transform:scale(1)}45%{transform:scale(1.25);filter:brightness(2.4)}100%{transform:scale(0);opacity:0}}
 @keyframes revealspin{0%{transform:rotateY(720deg) scale(.2);opacity:0}60%{opacity:1}100%{transform:rotateY(0) scale(1)}}
 
 /* ---- 標題頁 ---- */
+.titlehero{
+  position:relative;height:300px;border-radius:16px;overflow:hidden;margin:0 0 18px;
+  background:url('./assets/bg-title.webp') center 30%/cover no-repeat;
+  box-shadow:inset 0 0 0 1px var(--line),0 12px 44px rgba(0,0,0,.55);
+}
+.titlehero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,8,.05) 30%,rgba(12,10,8,.82) 96%)}
+.titlehero .th-title{position:absolute;left:0;right:0;bottom:18px;z-index:1;text-align:center}
+.titlehero h1{margin:0;font-size:2.1em}
+.titlehero .th-sub{color:#cbbd9f;font-size:.85em;letter-spacing:.35em;text-indent:.35em;margin-top:4px;text-shadow:0 1px 4px #000}
 .title{text-align:center;margin:28px 0 14px}
 .title .sub{color:var(--dim);font-size:.85em;letter-spacing:.3em;text-indent:.3em;margin-top:2px}
 .title::after{content:"";display:block;width:56px;height:1px;margin:14px auto 0;background:#5a4a38}
@@ -117,12 +271,17 @@ button.primary:hover:not(:disabled){background:linear-gradient(#a06c30,#7c4f1e)}
 .prologue .say{border-left-color:#5a4a38;background:none;color:#b9ad97}
 .center{text-align:center}
 .chars{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:12px 0}
-.charcard{width:230px;padding:16px 14px;text-align:center;border-radius:12px;border:1px solid #4a3d31;background:linear-gradient(#211b16,#181310)}
-.charcard:hover:not(:disabled){border-color:#a08a62;background:linear-gradient(#2a221b,#1d1712);transform:translateY(-2px)}
-.charcard .cn{font-size:1.3em;letter-spacing:.3em;text-indent:.3em;color:#e8e0d0}
+.charcard{width:230px;padding:18px 14px;text-align:center;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#231c15,#171210);transition:transform .18s var(--ease),box-shadow .22s,border-color .2s}
+.charcard:hover:not(:disabled){border-color:var(--gold);transform:translateY(-4px);box-shadow:var(--shadow-2)}
+.charcard .cn{font-size:1.3em;letter-spacing:.3em;text-indent:.3em;color:#f0e6d2}
 .charcard .cr{font-size:.8em;color:var(--dim);margin:2px 0 8px}
 .charcard .cl{font-size:.85em;color:#b9ad97}
 .fold{max-width:640px;margin:8px auto;color:var(--dim);font-size:.9em}
 .fold summary{cursor:pointer;padding:4px 0}
 .fold summary:hover{color:#b9ad97}
 .ver{margin-top:20px;font-size:.78em}
+
+/* ---- 無障礙：尊重減動態設定 ---- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
