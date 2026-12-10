@@ -6,7 +6,7 @@
 import { inst, pick, R } from '../utils.js';
 import { B, G, render, setS } from '../state.js';
 import { CARDS, cname, costStr } from '../cards/index.js';
-import { btn, h, show } from './dom.js';
+import { btn, cardBox, h, show } from './dom.js';
 import { afterBattle } from '../engine/aftermath.js';
 
 export function lootScreen() {
@@ -34,9 +34,12 @@ export function lootScreen() {
     const stage = h('div', { cls: 'lootstage' },
       st.phase === 'fly' ? flies.map(f => h('div', { cls: 'lootfly', style: `--sx:${f.sx}px;--sy:${f.sy}px;animation-delay:${f.delay}ms` })) : null,
       st.phase !== 'reveal' ? h('div', { cls: boxCls, onclick: st.phase === 'ready' ? open : null }, '盲盒') : null);
-    const row = h('div', { cls: 'lootrow' }, drops.map((ci, i) => h('button', { cls: `lootcard t-${CARDS[ci.id].type}`, style: `--d:${i * 0.18}s`, onclick: () => finish(ci) },
-      h('div', { cls: 'who' }, '開出'), h('div', { cls: 'n' }, cname(ci)),
-      h('div', { cls: 't' }, `〔${CARDS[ci.id].type}${costStr(ci)}〕`), h('div', null, CARDS[ci.id].text(ci.up)))));
+    const row = h('div', { cls: 'lootrow' }, drops.map((ci, i) => {
+      const box = cardBox(ci, () => finish(ci), false);
+      box.classList.add('lootcard');
+      box.style.setProperty('--d', `${i * 0.18}s`);
+      return box;
+    }));
 
     if (st.phase === 'fly' || st.phase === 'ready') {
       show(h('h2', null, '戰利品'),

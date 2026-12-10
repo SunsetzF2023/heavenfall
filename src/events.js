@@ -5,11 +5,14 @@ import { G, hero, render, setNotice, setS } from './state.js';
 import { inst, pick } from './utils.js';
 import { CARDS, cardPool, cname } from './cards/index.js';
 import { btn, h, say, show } from './ui/dom.js';
+import { charSprite } from './ui/character.js';
 import { addDao, addWu, afterBattle } from './engine/aftermath.js';
 import { addClue } from './story.js';
 
-export function eventScreen(title, lines, options) {
-  setS(() => show(h('h2', null, title), lines.map(say), h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))));
+export function eventScreen(title, lines, options, charKey) {
+  setS(() => show(h('h2', null, title),
+    charKey ? h('div', { cls: 'center' }, charSprite(charKey, 'lg')) : null,
+    lines.map(say), h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))));
   render();
 }
 export const EVENTS = {
@@ -25,9 +28,9 @@ export const EVENTS = {
     { t: '勸他回家好好讀書（道心 +1，他塞給你 5 銀兩）', f: () => { addDao(1); G.gold += 5; afterBattle(); } },
     { t: '讓他教你那套搖（武魄 +1，學會「社會搖」）', f: () => { addWu(1); G.deck.push(inst('shehuiyao')); afterBattle(); } },
   ]),
-  xiaokun: () => eventScreen('小坤子', ['小坤子抱著籃球坐在地上：「你……你打球也挺厲害的。」', '「其實我也想出村，去外面當大明星。可是大家都說我不務正業。」'], [
-    { t: '陪他打一場三分球（道心 +1，學會「運球」）', f: () => { addDao(1); G.deck.push(inst('yunqiu')); afterBattle(); } },
-    { t: '沒收他的籃球（武魄 +1，獲得兵器「籃球」）', f: () => { addWu(1); G.deck.push(inst('lanqiu')); afterBattle(); } },
+  xiaokun: () => eventScreen('蹴鞠少年', ['石蛋抱著球坐在地上，喘著氣：「你……你下腳也挺狠的。」', '「其實我知道，堂會哪有那麼好踢。可村裡人提起我，只會說『就是那家不務正業的』。」', '他拍拍球上的土：「你出村要是到了武道城，幫我看看……堂會到底是什麼樣的。」'], [
+    { t: '「等我回來講給你聽。」（道心 +1，他教你「盤帶」）', f: () => { addDao(1); G.deck.push(inst('yunqiu')); afterBattle(); } },
+    { t: '「球我先借用幾天。」（武魄 +1，獲得兵器「籃球」）', f: () => { addWu(1); G.deck.push(inst('lanqiu')); afterBattle(); } },
   ]),
   wangsan: () => eventScreen('王三求饒', [`王三跪在地上：「${hero()}饒命！我上有八十歲老母……下有……下有一隻貓！」`], [
     { t: '饒他一命（道心 +1，他感動得塞給你 3 銀兩）', f: () => { addDao(1); G.gold += 3; afterBattle(); } },

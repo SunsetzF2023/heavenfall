@@ -39,11 +39,11 @@ export const ENEMY_CARDS = {
   e_laotie: { name: '老鐵666', type: '吐納', text: () => '真氣 +1，下一次攻擊 +3', play: c => { gainQi(c.me, 1); c.me.st.nextAtk = (c.me.st.nextAtk || 0) + 3; } },
   e_jiaoxiongdi: { name: '叫兄弟', type: '神通', qi: 2, text: () => '造成 2 傷害 ×3，獲得 2 護甲', play: c => { c.atk(2, { hits: 3 }); armor(c.me, 2); } },
   // 小坤子
-  e_yunqiu: { name: '運球', type: '身法', ap: 1, text: () => '獲得 4 護甲，下一次攻擊 +3', play: c => { armor(c.me, 4); c.me.st.nextAtk = (c.me.st.nextAtk || 0) + 3; } },
-  e_kuaxia: { name: '胯下運球', type: '反制', text: () => '暗置。對手下一張武技無效', trap: { trigger: 'attack', fire: () => ({ negate: true }) } },
-  e_guanlan: { name: '灌籃', type: '武技', text: () => '造成 7 傷害', play: c => c.atk(7) },
-  e_changtiao: { name: '唱跳 Rap', type: '吐納', text: () => '真氣 +3', play: c => gainQi(c.me, 3) },
-  e_jinitaimei: { name: '雞你太美', type: '神通', qi: 2, text: () => '造成 3 傷害 ×2，塞 1 張【閒言碎語】入對手牌庫（太洗腦了）', play: c => { c.atk(3, { hits: 2 }); junk(c.foe, 'j_xianyan', 1); } },
+  e_yunqiu: { name: '盤帶', type: '身法', ap: 1, text: () => '獲得 4 護甲，下一次攻擊 +3', play: c => { armor(c.me, 4); c.me.st.nextAtk = (c.me.st.nextAtk || 0) + 3; } },
+  e_kuaxia: { name: '滾地纏', type: '反制', text: () => '暗置。對手下一張武技無效', trap: { trigger: 'attack', fire: () => ({ negate: true }) } },
+  e_guanlan: { name: '臥射', type: '武技', text: () => '造成 7 傷害', play: c => c.atk(7) },
+  e_changtiao: { name: '場邊喘氣', type: '吐納', text: () => '真氣 +3', play: c => gainQi(c.me, 3) },
+  e_jinitaimei: { name: '臨門一腳', type: '神通', qi: 2, text: () => '造成 3 傷害 ×2，塞 1 張【閒言碎語】入對手牌庫（滿腦子都是球）', play: c => { c.atk(3, { hits: 2 }); junk(c.foe, 'j_xianyan', 1); } },
   // 野獸
   e_chongzhuang: { name: '衝撞', type: '武技', text: () => '造成 8 傷害', play: c => c.atk(8) },
   e_pizao: { name: '皮糙肉厚', type: '身法', ap: 1, text: () => '獲得 7 護甲', play: c => armor(c.me, 7) },

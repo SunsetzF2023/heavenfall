@@ -8,6 +8,7 @@ import { addNotice, G, hero, notice, render, setNotice, setS } from './state.js'
 import { CARDS, cardPool, cname, stars } from './cards/index.js';
 import { SKILLS } from './schools.js';
 import { btn, cardBox, h, para, say, show } from './ui/dom.js';
+import { charSprite, CHAR_ART } from './ui/character.js';
 import { startBattle } from './engine/battle.js';
 import { addDao, addWu } from './engine/aftermath.js';
 import { eventScreen } from './events.js';
@@ -134,7 +135,7 @@ export function villageGate() {
       if (G.flags.heard_cunzhang) G.deck.push(inst('cz_letter'));
       startBattle('goose', leaveVillage);
     } },
-  ]);
+  ], 'goose');
 }
 export function leaveVillage() {
   G.stage = 'wild';
@@ -157,7 +158,7 @@ export function enterCity() {
   setNotice('');
   eventScreen('第二章　武道城', [
     '穿過黑風寨，官道盡頭是一座你從沒見過的大城。城門比村口的大鵝高二十倍，城牆上寫著四個大字：「武道之城」。',
-    '街上有賣糖葫蘆的、有耍猴的、有牽著機器貓逛街的，還有一個少年正舉著籃球唱跳 Rap（你覺得他像一個熟人）。',
+    '街上有賣糖葫蘆的、有耍猴的、有把手臂甩出三丈遠的賣藝人，還有一群孩子在蹴鞠——球門邊的大孩子，踢法讓你想起村裡的石蛋。',
     '你這才明白：爹說的「天宗」遠在城外，眼前這座城，才是「江湖」。回血的藥攤、賭坊、當鋪、各路公子少爺，都在等你。',
     '城裡有兩位師父開館收徒——但這回不強迫，也不是人人都收。想不想入流派，看你自己。',
   ], [{ t: '走進城門', f: mapScreen }]);
@@ -167,7 +168,7 @@ export function mapScreen() {
   const mapSkills = (G.school ? SKILLS[G.school] : []).filter(s => s.where === 'map' && G.level >= s.lv);
   setS(() => {
     const pages = G.pageShown.map((k, i) => k ? h('button', { cls: 'page', 'data-kind': PAGES[k].kind, onclick: () => (PAGES[k].fork ? takeFork(i) : PAGES[k].go(() => completePage(i))) },
-        h('div', { cls: 'kind' }, PAGES[k].kind), h('div', { cls: 'n' }, PAGES[k].name), h('div', { cls: 'dim' }, PAGES[k].desc)) : null);
+        CHAR_ART[k] ? charSprite(k, 'sm') : null, h('div', { cls: 'kind' }, PAGES[k].kind), h('div', { cls: 'n' }, PAGES[k].name), h('div', { cls: 'dim' }, PAGES[k].desc)) : null);
     show(h('h2', null, city ? '第二章　武道城・浮華' : `第一章　凡人界・求仙　—　${village ? '林家村' : '村外'}`),
       h('div', { cls: 'dim' }, `已走 ${G.pagesDone} 頁　${village ? '林家村' : city ? '武道城' : '村外'}還剩 ${G.pageDeck.length + G.pageShown.filter(k => k).length} 頁　${village ? '「村口」' : city ? '「擂台」' : '「黑風寨」'}一出現就能選，也可以先把其他書頁走完`),
       G.perks && perkSummary() ? h('div', { cls: 'dim' }, `天賦：${perkSummary()}`) : null,
@@ -203,7 +204,7 @@ export function pickCardScreen(title, desc, listFn, price, apply, done) {
 }
 export function shopScreen(done) {
   const stock = pick(cardPool(), 3).map(id => ({ id, sold: false }));
-  setS(() => show(h('h2', null, '遊方貨郎'), say('「走過路過不要錯過！正宗少林……呃，正宗拳譜！」'),
+  setS(() => show(h('h2', null, '遊方貨郎'), h('div', { cls: 'center' }, charSprite('peddler', 'lg')), say('「走過路過不要錯過！正宗少林……呃，正宗拳譜！」'),
     h('div', { cls: 'box' }, stock.map(s => { const p = CFG.price[CARDS[s.id].star];
       return cardBox(inst(s.id), () => { G.gold -= p; s.sold = true; G.deck.push(inst(s.id)); render(); }, s.sold || G.gold < p, s.sold ? '［已售］' : `${p}兩・`); })),
     btn('離開', done)));

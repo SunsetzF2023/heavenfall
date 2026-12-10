@@ -285,3 +285,32 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ================= 動態角色 ================= */
+.charsprite{position:relative;display:inline-block;cursor:pointer;user-select:none;-webkit-user-drag:none}
+.cs-img{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6));animation:csIdle 3.6s ease-in-out infinite;transform-origin:50% 90%}
+.cs-lg{width:min(300px,60vw)}
+.cs-md{width:150px}
+.cs-sm{width:56px}
+.cs-sm .cs-img{animation-duration:3s}
+.cs-glow{position:absolute;inset:auto 10% -4% 10%;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(232,195,122,.22),transparent 70%);animation:csGlowPulse 3.6s ease-in-out infinite}
+@keyframes csIdle{0%,100%{transform:translateY(0) rotate(0deg)}30%{transform:translateY(-5px) rotate(.7deg)}65%{transform:translateY(-2px) rotate(-.5deg)}}
+@keyframes csGlowPulse{0%,100%{opacity:.5;transform:scaleX(1)}30%{opacity:.9;transform:scaleX(.92)}}
+/* 懸浮：快速搖晃 + 台詞氣泡 */
+.charsprite:hover .cs-img{animation:csWiggle .5s ease-in-out infinite}
+@keyframes csWiggle{0%,100%{transform:translateY(-3px) rotate(-2deg)}25%{transform:translateY(-5px) rotate(1.6deg)}50%{transform:translateY(-3px) rotate(-1.2deg)}75%{transform:translateY(-6px) rotate(2deg)}}
+.cs-bubble{position:absolute;bottom:calc(100% - 12%);left:50%;transform:translateX(-50%) translateY(8px) scale(.85);opacity:0;pointer-events:none;background:linear-gradient(160deg,#f5ecd7,#e8d9b8);color:#2a2016;font-size:13px;line-height:1.4;padding:7px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5);transition:all .22s var(--ease);z-index:5}
+.cs-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#e8d9b8}
+.charsprite:hover .cs-bubble{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+/* 點擊前撲 */
+.cs-poke .cs-img{animation:csPoke .45s var(--ease-spring) !important}
+@keyframes csPoke{0%{transform:translateY(0) scale(1)}35%{transform:translateY(4px) scale(1.12,0.9)}70%{transform:translateY(-8px) scale(.96,1.05)}100%{transform:translateY(0) scale(1)}}
+/* 戰鬥中的敵人立繪 */
+.unit .charsprite{margin:-8px auto 2px;display:block}
+.unit.fxhit .cs-img{animation:csWiggle .3s ease-in-out infinite,fxhitflash .5s !important}
+@media (prefers-reduced-motion:reduce){
+  .cs-img{animation:none !important}
+  .charsprite:hover .cs-img{animation:none !important}
+  .cs-bubble{transition:none}
+}
+
