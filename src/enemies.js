@@ -8,7 +8,7 @@ import { ENEMIES2 } from './enemies2.js';
 export const ENEMIES = {
   dog: { name: '野狗', lv: 1, hp: 10, ap: 1, qi: 0, draw: 1, deck: ['e_bite', 'e_bite', 'e_pounce', 'e_bark'], exp: 1, gold: [3, 5], intro: '汪！（翻譯：此路是我開。）' },
   wangsan: { name: '流氓王三', lv: 1, hp: 14, ap: 1, qi: 1, draw: 2, deck: ['quanjiao', 'quanjiao', 'gedang', 'e_popi', 'e_biaoge', 'geqian'], exp: 1, gold: [6, 9], intro: '「喲，要去求仙？求仙也得先交過路費！」', after: 'wangsan' },
-  dazui: { name: '李大嘴', lv: 1, hp: 15, ap: 1, qi: 1, draw: 2, deck: ['e_tiaobo', 'e_zuipao', 'e_zuipao', 'e_hanren', 'e_guazi', 'ezuoju'], exp: 1, gold: [4, 7], intro: '「聽說你要出村？你爹當年就是出了村，才落得那個下場……大家快來看啊！」', after: 'dazui' },
+  dazui: { name: '李大嘴', lv: 1, hp: 15, ap: 1, qi: 1, draw: 2, deck: ['e_tiaobo', 'e_zuipao', 'e_zuipao', 'e_hanren', 'e_guazi', 'ezuoju'], exp: 1, gold: [4, 7], intro: '「喲，外乡人要走啦？當年林家那位也是出了村，才落得那個下場……大家快來看啊！」', after: 'dazui' },
   liubanxian: { name: '劉半仙', lv: 1, hp: 14, ap: 1, qi: 2, draw: 2, deck: ['e_qiazhi', 'e_xueguang', 'e_yintang', 'e_kaiguang', 'e_fuchen'], exp: 1, gold: [6, 9], intro: '「我掐指一算，你今日出村，必有血光之災。破財可消災，十兩。」', after: 'liubanxian' },
   huangmao: { name: '精神小伙 黃毛阿杰', lv: 1, hp: 17, ap: 1, qi: 0, draw: 2, deck: ['e_shehuiyao', 'e_shuaitou', 'e_shuaitou', 'e_laotie', 'e_jiaoxiongdi', 'ganbei'], exp: 1, gold: [5, 8], intro: '「兄弟，在這片，我阿杰說了算。」（BGM：社會搖）', after: 'huangmao' },
   xiaokun: { name: '蹴鞠少年 石蛋', lv: 2, hp: 19, ap: 1, qi: 1, draw: 2, deck: ['e_yunqiu', 'e_kuaxia', 'e_guanlan', 'e_changtiao', 'e_jinitaimei', 'quanjiao', 'zaji'], exp: 2, gold: [6, 10], intro: '「看我的！」（曬穀場上，一個半大少年把球踢得上下翻飛）「等我練好了蹴鞠，就去武道城踢堂會！聽說那邊一場賞錢，夠村裡吃半年。」', after: 'xiaokun' },

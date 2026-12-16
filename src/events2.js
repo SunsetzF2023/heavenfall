@@ -2,7 +2,7 @@
    與 events.js 的 EVENTS 同格式；aftermath.afterBattle 會兩邊都查。
    注意：頂層不可呼叫其他模組。
 */
-import { G } from './state.js';
+import { G, healPlayer } from './state.js';
 import { inst, pick } from './utils.js';
 import { CARDS, cardPool } from './cards/index.js';
 import { eventScreen as ev } from './events.js';
@@ -35,12 +35,12 @@ export const EVENTS2 = {
     { t: '拿詩稿去當鋪（武魄 +1，銀兩 +18）', f: () => { addWu(1); G.gold += 18; next(); } },
   ], 'libai'),
   zhubao: () => ev('大媽的瓜子', ['大媽們把你圍在中間，其中一位抓了把瓜子塞你手裡：「小夥子瘦成這樣，有對象沒？」', '另一位已經拿出手機：「我外甥女，今年二十八……」'], [
-    { t: '接受款待，嗑瓜子喝茶（道心 +1，回復 10 生命）', f: () => { addDao(1); G.hp = Math.min(G.maxHp, G.hp + 10); next(); } },
+    { t: '接受款待，嗑瓜子喝茶（道心 +1，回復 10 生命）', f: () => { addDao(1); healPlayer(10); next(); } },
     { t: '婉拒相親，順走她的保溫杯（武魄 +1，獲得「保溫杯」）', f: () => { addWu(1); give('e_baowenbei'); next(); } },
   ], 'zhubao'),
   aoteman: () => ev('墮仙人・火種', ['莫問天坐在地上，護心口的最後一點仙光徹底暗了下去。他仰頭看著天，很久沒說話。',
     '「痛快。」他忽然笑了，「掉下來三年，今天是我第一次用全力——雖然只燒了三回合。」',
-    '「你問我犯了什麼罪？」他搖搖頭，「沒有罪。我只是……知道了不該知道的事。你爹大概也是。」',
+    '「你問我犯了什麼罪？」他搖搖頭，「沒有罪。我只是……知道了不該知道的事。當年的林雪舟，大概也是。」',
     '「想去極武閣？對，那是唯一的路。掉下來的人，要麼在那裡爬到讓天宗正眼看你，要麼像我一樣，在街頭把最後一點修為燒完。」'], [
     { t: '「等我上去，替你問一句。」（道心 +1，他傳你一手「護體仙光」）', f: () => { addDao(1); give('e_guangzhao'); next(); } },
     { t: '收下他的謝禮（武魄 +1，銀兩 +15）', f: () => { addWu(1); G.gold += 15; next(); } },

@@ -18,9 +18,15 @@ export function winBattle() {
   const d = B.def;
   G.hp = Math.max(1, B.p.hp);
   const pk = G.perks || {};
-  const gold = Math.round((d.gold[0] + R(d.gold[1] - d.gold[0] + 1)) * (1 + 0.25 * (pk.goldBonus || 0))) + (B.bonusGold || 0);
-  const exp = d.exp + (pk.expBonus || 0), heal = 2 * (pk.winHeal || 0);
+  let gold = Math.round((d.gold[0] + R(d.gold[1] - d.gold[0] + 1)) * (1 + 0.25 * (pk.goldBonus || 0))) + (B.bonusGold || 0);
+  // 經驗倍率用小數累積器，避免小額經驗四捨五入後歸零
+  const rawExp = (d.exp + (pk.expBonus || 0)) * (G.expMult || 1);
+  G.expFrac = (G.expFrac || 0) + rawExp;
+  const exp = Math.floor(G.expFrac);
+  G.expFrac -= exp;
+  const heal = Math.round(2 * (pk.winHeal || 0) * (G.healMult || 1));
   if (heal) G.hp = Math.min(G.maxHp, G.hp + heal);
+  if (G.canSteal) gold = Math.round(gold * 1.15);  // 妙手空空：順手牽羊，戰利品 +15%
   G.gold += gold + B.stolen; G.exp += exp;
   for (const k in G.skillCd) if (G.skillCd[k] > 0) G.skillCd[k]--;
   G.flags['beat_' + B.key] = true;
