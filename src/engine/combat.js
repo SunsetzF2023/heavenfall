@@ -48,6 +48,7 @@ export function gainCard(u, id) {
   else { u.deck.push(ci); log(`${u.name} 多了張【${cname(ci)}】`, ci); }
 }
 export function heal(u, n) {
+  if (u.isPlayer && G.healMult) n = Math.round(n * G.healMult);
   const b = u.hp; u.hp = Math.min(u.maxHp, u.hp + n); log(`${u.name} 回復 ${u.hp - b} 生命`);
   if (u.hp - b > 0) { fxNumber(u.isPlayer ? 'me' : 'foe', '+' + (u.hp - b), 'heal', 260); fxHeal(u.isPlayer ? 'me' : 'foe', 260); }
 }
@@ -101,6 +102,7 @@ export function sweepHand(u) {
 
 
 export function applyDamage(src, tgt, d, pierce, mods) {
+  if (src && src.isPlayer && G.surviveBonus && src.hp <= src.maxHp * 0.3) d += 2;
   mods = mods || {};
   let blocked = 0;
   if (!pierce && tgt.armor > 0) { blocked = Math.min(tgt.armor, d); tgt.armor -= blocked; d -= blocked; }

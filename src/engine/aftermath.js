@@ -19,7 +19,7 @@ export function winBattle() {
   G.hp = Math.max(1, B.p.hp);
   const pk = G.perks || {};
   const gold = Math.round((d.gold[0] + R(d.gold[1] - d.gold[0] + 1)) * (1 + 0.25 * (pk.goldBonus || 0))) + (B.bonusGold || 0);
-  const exp = d.exp + (pk.expBonus || 0), heal = 2 * (pk.winHeal || 0);
+  const exp = Math.round((d.exp + (pk.expBonus || 0)) * (G.expMult || 1)), heal = Math.round(2 * (pk.winHeal || 0) * (G.healMult || 1));
   if (heal) G.hp = Math.min(G.maxHp, G.hp + heal);
   G.gold += gold + B.stolen; G.exp += exp;
   for (const k in G.skillCd) if (G.skillCd[k] > 0) G.skillCd[k]--;

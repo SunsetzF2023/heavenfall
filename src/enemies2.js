@@ -44,7 +44,7 @@ export const ENEMIES2 = {
       if (n >= 4 && !e.st.tired) { e.st.tired = 1; e.apMax = 1; e.draw = 1; e.st.dmgScale = 0; log(`${e.name} 的殘存修為燒完了！（行動力、抽牌、傷害全部下降）`); }
       if (n >= 4) loseHp(e, 4);
     },
-    intro: '「別怕。我不是天宗派來的。」他笑得疲憊，「我只是……跟你爹一樣，從上面掉下來的人。殘存的修為只夠燒三回合——三回合後，我就是個廢人了。」（前三回合極強，之後迅速衰弱）' },
+    intro: '「別怕。我不是天宗派來的。」他笑得疲憊，「我只是……跟當年那位一樣，從上面掉下來的人。殘存的修為只夠燒三回合——三回合後，我就是個廢人了。」（前三回合極強，之後迅速衰弱）' },
   baidan: { name: '城門巨蛋', lv: 5, hp: 36, ap: 1, qi: 0, draw: 2, elite: true, deck: ['e_dandazhuang', 'e_dandazhuang', 'e_zhuo', 'e_danke', 'e_judan'], exp: 4, gold: [12, 18],
     onTurn: e => {
       if (e.st.hatched) return;

@@ -28,7 +28,7 @@ export const PAGES = {
   wolf: { name: '山狼', kind: '戰鬥', desc: '遠處有狼嚎。', go: done => startBattle('wolf', done) },
   snake: { name: '竹葉青', kind: '戰鬥', desc: '草叢裡有東西在動。', go: done => startBattle('snake', done) },
   monkey: { name: '野猴子', kind: '戰鬥', desc: '樹上有雙眼睛盯著你的錢袋。', go: done => startBattle('monkey', done) },
-  wangshen: { name: '隔壁王嬸', kind: '人物', desc: '拎著一籃雞蛋追出來的王嬸。', go: done => eventScreen('隔壁王嬸', [`「${hero()}，真要走啊？你娘昨晚哭了一宿。」`, '「外面的人心比狼還壞，你聽嬸一句，留下來吧。」'], [
+  wangshen: { name: '隔壁王嬸', kind: '人物', desc: '拎著一籃雞蛋追出來的王嬸。', go: done => eventScreen('隔壁王嬸', [`「${hero()}，真要走啊？好不容易村子里来个能說上話的……」`, '「外面的人心比狼還壞，你聽嬸一句，留下來吧。」'], [
     { t: '收下她的心意，答應一定會回來（道心 +1，獲得「燒餅」）', f: () => { addDao(1); G.deck.push(inst('shaobing')); G.flags.accepted_wangshen = true; done(); } },
     { t: '「嬸，我爹的事，總要有人去問。」（武魄 +1，生命上限 +3）', f: () => { addWu(1); G.maxHp += 3; G.hp += 3; done(); } },
   ], 'wangshen') },
@@ -79,7 +79,7 @@ export const PAGES = {
     { t: '聽一段書（免費）', f: () => eventScreen('天宗舊聞', [
       '「話說二十年前，天宗聖子一夜被廢，扔下界來——那可是百年不遇的奇才啊。」',
       '先生壓低聲音：「聽說那聖子臨下山前，把什麼東西藏在了凡人界。藏了什麼？沒人知道。」',
-      G.flags.asked_shoe ? '你想起李家大嫂的話，心裡咯噔了一下。' : '你捏緊了包袱帶子。',
+      G.flags.asked_shoe ? '你想起李家大嫂的話，心裡咯噔了一下。' : '你在心裡記下了——這個世界的水，比看上去深。',
     ], [{ t: '記下了（道心 +1，獲得線索）', f: () => { addDao(1); addClue('c1'); done(); } }], 'storyteller') },
     { t: '離開', f: done },
   ]) },
@@ -118,7 +118,7 @@ export function takeFork(idx) {
   mapScreen();
 }
 export function villageGate() {
-  const lines = ['你背著包袱走到村口，身後跟了半個村子的人。', '村長爺爺拄著拐杖：「真要走？村外有狼、有山賊，前年李家二小子出去，回來就剩一隻鞋了。」'];
+  const lines = ['你在村裡落了幾天腳，幫張大哥看過攤、替王嬸追過雞，村民們渐渐习惯了这个穿着古怪、说话更古怪的外乡人。', '今天你要走，半个村子的人跟到了村口。村長爺爺拄著拐杖：「真要走？村外有狼、有山賊，前年李家二小子出去，回來就剩一隻鞋了。」'];
   if (G.flags.helped_zhang) lines.push('張大哥塞給你兩袋包子：「看攤的手藝不錯，外頭的包子沒我的好吃。」');
   else lines.push('張大哥塞給你一袋包子：「外頭的包子，沒我的好吃。」');
   if (G.flags.accepted_wangshen) lines.push('王嬸擠出人群，把一籃雞蛋硬塞進你包袱：「路上吃。」');
@@ -127,7 +127,8 @@ export function villageGate() {
   if (G.dao >= 3) lines.push('人群裡有人小聲說：「這孩子心善，老天保佑。」');
   if (G.wu >= 3) lines.push('幾個以前笑過你的後生低下頭，不敢看你的眼睛。');
   lines.push('村口的枯樹上，蹲著一個黑衣人，肩頭落著一隻烏鴉。他不攔你，只是看著你，像看一個還沒寫完的訃聞。');
-  lines.push('「林家的崽。」烏鴉啞啞地叫了一聲。「出村可以。往前的每一步——天宗，都看著。」你猛地回頭，樹上已經空了。');
+  lines.push('黑衣人開口了，聲音像砂紙磨過骨頭：「奇怪。」他肩上的烏鴉歪頭打量你，「這個村子的因果，我數了二十年——多你一個。」');
+  lines.push('「你不屬於這裡的任何一筆賬。」烏鴉啞啞地叫了一聲。「走吧。往前的每一步——我會看著。」你猛地回頭，樹上已經空了。');
   lines.push('話還沒說完，一聲鵝叫劃破長空——村口大鵝張開翅膀，擋住了唯一的出路。');
   eventScreen('村口', lines, [
     { t: '想出村，先過大鵝這關！', f: () => {
@@ -160,7 +161,7 @@ export function enterCity() {
   eventScreen('第二章　武道城', [
     '穿過黑風寨，官道盡頭是一座你從沒見過的大城。城門比村口的大鵝高二十倍，城牆上寫著四個大字：「武道之城」。',
     '街上有賣糖葫蘆的、有耍猴的、有把手臂甩出三丈遠的賣藝人，還有一群孩子在蹴鞠——球門邊的大孩子，踢法讓你想起村裡的石蛋。',
-    '你這才明白：爹說的「天宗」遠在城外，眼前這座城，才是「江湖」。回血的藥攤、賭坊、當鋪、各路公子少爺，都在等你。',
+    '打聽了幾天你大致明白了：傳說中的「天宗」遠在天外，眼前這座城，才是活生生的「江湖」。回血的藥攤、賭坊、當鋪、各路公子少爺，都在等你。',
     '城裡有兩位師父開館收徒——但這回不強迫，也不是人人都收。想不想入流派，看你自己。',
   ], [{ t: '走進城門', f: mapScreen }]);
 }
@@ -206,8 +207,8 @@ export function pickCardScreen(title, desc, listFn, price, apply, done) {
 }
 export function shopScreen(done) {
   const stock = pick(cardPool(), 3).map(id => ({ id, sold: false }));
-  setS(() => show(h('h2', null, '遊方貨郎'), h('div', { cls: 'center' }, charSprite('peddler', 'lg')), say('「走過路過不要錯過！正宗少林……呃，正宗拳譜！」'),
-    h('div', { cls: 'box' }, stock.map(s => { const p = CFG.price[CARDS[s.id].star];
+  setS(() => show(h('h2', null, '遊方貨郎'), h('div', { cls: 'center' }, charSprite('peddler', 'lg')), say('「走過路過不要錯過！正宗少林……呃，正宗拳譜！」' + (G.discount < 1 ? '（你三寸不烂之舌一開口，貨郎的價格自己就軟了）' : '')),
+    h('div', { cls: 'box' }, stock.map(s => { const p = Math.max(1, Math.floor(CFG.price[CARDS[s.id].star] * (G.discount || 1)));
       return cardBox(inst(s.id), () => { G.gold -= p; s.sold = true; G.deck.push(inst(s.id)); render(); }, s.sold || G.gold < p, s.sold ? '［已售］' : `${p}兩・`); })),
     btn('離開', done)));
   render();
