@@ -420,7 +420,7 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 }
 .battle .main::before{display:none}
 /* 戰報：浮在場景上的半透明玻璃板 */
-.battle .side{position:relative}
+.battle .side{position:sticky;top:64px}
 .battle .log{
   background:rgba(12,9,7,.58);backdrop-filter:blur(8px);
   border:1px solid rgba(232,195,122,.14);border-radius:12px;
