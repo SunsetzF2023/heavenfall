@@ -1,3 +1,4 @@
+import calmTrack from '../assets/music-calm.mp3';
 /* ================= 程序化配樂 =================
    WebAudio 生成式武侠配樂：五聲音階撥弦（仿古筝/琵琶）+ 低音鋪底 + 竹笛旋律，
    戰鬥加鼓點。不依賴任何外部音頻素材，場景切換自動變換情緒。
@@ -19,6 +20,7 @@ export function toggleMute() {
   memMute = next;
   try { localStorage.setItem('hf_mute', next ? '1' : '0'); } catch { /* 儲存受阻時靜音狀態僅保留在記憶體 */ }
   if (master) master.gain.value = next ? 0 : 0.5;
+  if (calmAudio) { if (next) calmAudio.pause(); else updateCalm(); }
   return next;
 }
 
@@ -136,7 +138,7 @@ function tick() {
   if (s.drive && Math.random() < 0.75) pluck(noteFreq(0, -1), t + spb / 2, 0.11, 0.5, -0.1);
 }
 
-export function setScene(s) { if (SCENES[s]) scene = s; }
+export function setScene(s) { if (SCENES[s]) scene = s; updateCalm(); }
 
 export function startMusic() {
   if (started || !ensureCtx()) return;
@@ -152,6 +154,7 @@ export function startMusic() {
     timer = setTimeout(loop, (60 / s.bpm) * 1000);
   };
   loop();
+  updateCalm();
 }
 
 /* 首次使用者互動時啟動（瀏覽器自動播放限制） */
@@ -164,4 +167,31 @@ export function hookMusicAutostart() {
   };
   document.addEventListener('pointerdown', kick);
   document.addEventListener('keydown', kick);
+}
+
+/* ---- 真實樂曲層：非戰鬥場景播放 CC0 東方樂曲（古箏/三味線/尺八），
+   戰鬥與首領戰維持程序生成鼓點（節奏更緊） ---- */
+let calmAudio = null;
+
+function calmEl() {
+  if (!calmAudio) {
+    calmAudio = new Audio(calmTrack);
+    calmAudio.loop = true;
+    calmAudio.volume = 0.42;
+  }
+  return calmAudio;
+}
+
+function updateCalm() {
+  if (!started) return;
+  const el = calmEl();
+  const wantCalm = scene === 'title' || scene === 'map' || scene === 'event';
+  if (wantCalm && !musicMuted()) {
+    if (el.paused) el.play().catch(() => {});
+    // 平靜場景：生成音樂只留極淡鋪底，避免雙層打架
+    if (master) master.gain.value = 0.12;
+  } else {
+    if (!el.paused) el.pause();
+    if (master) master.gain.value = musicMuted() ? 0 : 0.5;
+  }
 }
