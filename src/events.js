@@ -6,12 +6,14 @@ import { inst, pick } from './utils.js';
 import { CARDS, cardPool, cname } from './cards/index.js';
 import { btn, h, say, show } from './ui/dom.js';
 import { charSprite, sceneSprite } from './ui/character.js';
+import { sfx } from './ui/sfx.js';
 import { addDao, addWu, afterBattle } from './engine/aftermath.js';
 import { addClue } from './story.js';
 import { setScene } from './ui/music.js';
 
 export function eventScreen(title, lines, options, charKey) {
   setScene('event');
+  sfx('page', 0.35);
   setS(() => {
     const body = lines.map(say).concat([h('div', { cls: 'box opts' }, options.map(o => btn(o.t, o.f, o.dis)))]);
     const art = charKey && charKey.startsWith('scene-') ? sceneSprite(charKey)

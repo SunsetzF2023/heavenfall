@@ -7,6 +7,8 @@
    所以重渲染後位置永遠是對的。
 */
 import { R } from '../utils.js';
+import { h } from './dom.js';
+import { sfx } from './sfx.js';
 
 let MUTED = 0;
 export const fxMute = on => { MUTED += on ? 1 : -1; if (MUTED < 0) MUTED = 0; };
@@ -72,6 +74,7 @@ export function fxParticles(x, y, color, n = 14, spread = 90) {
 export function fxSlash(side, delay = 0, big = false) {
   if (!ok()) return;
   setTimeout(() => {
+    sfx(big ? 'heavy' : 'slash', big ? 0.6 : 0.45);
     const layer = fxLayer();
     const p = unitPoint(side);
     const w = Math.min(p.w * (big ? 1.15 : 0.85), 560);
@@ -134,6 +137,7 @@ export function fxHenBurst(side, delay = 0) {
 export function fxSpellHit(side, color = '#61afef', delay = 0) {
   if (!ok()) return;
   setTimeout(() => {
+    sfx('magic', 0.45);
     const layer = fxLayer();
     const p = unitPoint(side);
     const ring = el('div', 'fxring', `left:${p.x}px;top:${p.y}px;border-color:${color};box-shadow:0 0 26px ${color},inset 0 0 18px ${color}`);
@@ -149,6 +153,7 @@ export function fxSpellHit(side, color = '#61afef', delay = 0) {
 export function fxArmorUp(side, delay = 0) {
   if (!ok()) return;
   setTimeout(() => {
+    sfx('block', 0.4);
     const layer = fxLayer();
     const p = unitPoint(side);
     const d = el('div', 'fxshield', `left:${p.x}px;top:${p.y}px;width:${Math.max(90, p.w * 0.5)}px;height:${(p.h || 90) + 30}px`);
@@ -161,6 +166,7 @@ export function fxArmorUp(side, delay = 0) {
 export function fxHeal(side, delay = 0) {
   if (!ok()) return;
   setTimeout(() => {
+    sfx('magic', 0.3, 1.15);
     const p = unitPoint(side);
     fxParticles(p.x, p.y + 10, '#98c379', 14, 70);
     const u = document.querySelector(side === 'me' ? '.unit.me' : '.unit.foe');
@@ -174,6 +180,7 @@ export function fxHeal(side, delay = 0) {
 /* ---- 抽牌：牌背從牌庫飛入手牌 ---- */
 export function fxDrawCards(n, side = 'me') {
   if (!ok()) return;
+  for (let i = 0; i < n; i++) setTimeout(() => sfx('draw', 0.35), i * 110 + 60);
   const layer = fxLayer();
   const hand = document.querySelector('.hand');
   const hr = hand ? hand.getBoundingClientRect() : null;
@@ -201,6 +208,7 @@ export function fxDrawCards(n, side = 'me') {
 export function fxFlyCard(fromRect, color, done) {
   if (!ok() || !fromRect) { if (done) done(); return; }
   const layer = fxLayer();
+  sfx('whoosh', 0.4);
   const c = el('div', 'fxfly', `left:${fromRect.left}px;top:${fromRect.top}px;width:${fromRect.width}px;height:${fromRect.height}px;border-color:${color}`);
   layer.append(c);
   const tx = innerWidth / 2 - fromRect.width / 2;
@@ -216,6 +224,7 @@ export function fxFlyCard(fromRect, color, done) {
 export function fxDeathBlow(side, delay = 0) {
   if (!ok()) return;
   setTimeout(() => {
+    sfx('boss', 0.6, 0.9);
     const layer = fxLayer();
     const p = unitPoint(side);
     fxParticles(p.x, p.y, '#ffffff', 30, 150);
@@ -231,6 +240,7 @@ export function fxDeathBlow(side, delay = 0) {
 export function fxCounterFire(delay = 0) {
   if (!ok()) return;
   setTimeout(() => {
+    sfx('heavy', 0.45, 1.1);
     const f = el('div', 'fxcounter');
     fxLayer().append(f);
     setTimeout(() => f.remove(), 480);
@@ -244,6 +254,7 @@ export function fxImpact(side, delay = 0) {
   const p = unitPoint(side); if (!p) return;
   const L = fxLayer(); if (!L) return;
   setTimeout(() => {
+    sfx('punch', 0.55);
     const ring = h('div', { cls: 'fximpactring' });
     ring.style.cssText = `left:${p.x}px;top:${p.y}px`;
     L.append(ring);
@@ -258,6 +269,7 @@ export function fxLightning(side, delay = 0) {
   const p = unitPoint(side); if (!p) return;
   const L = fxLayer(); if (!L) return;
   setTimeout(() => {
+    sfx('heavy', 0.5, 1.3);
     for (let i = 0; i < 3; i++) {
       const bolt = h('div', { cls: 'fxbolt' });
       bolt.style.cssText = `left:${p.x + (Math.random() - .5) * 50}px;top:${p.y - 90}px;height:${100 + Math.random() * 30}px;transform:rotate(${(Math.random() - .5) * 24}deg)`;
@@ -273,6 +285,7 @@ export function fxFireFx(side, delay = 0) {
   if (!ok()) return;
   const p = unitPoint(side); if (!p) return;
   setTimeout(() => {
+    sfx('hit', 0.4, 0.8);
     fxParticles(p.x, p.y + 10, '#ff7a3c', 20, 90);
     fxParticles(p.x, p.y - 10, '#ffc46b', 10, 60);
     fxShake(4);
@@ -283,6 +296,7 @@ export function fxBloodBurst(side, delay = 0) {
   if (!ok()) return;
   const p = unitPoint(side); if (!p) return;
   setTimeout(() => {
+    sfx('punch', 0.4, 0.85);
     fxParticles(p.x, p.y, '#c0392b', 16, 95);
     fxParticles(p.x, p.y, '#7b1e14', 8, 60);
   }, delay);
@@ -292,6 +306,7 @@ export function fxMultiShot(side, delay = 0, n = 4) {
   if (!ok()) return;
   const p = unitPoint(side); if (!p) return;
   const L = fxLayer(); if (!L) return;
+    for (let i = 0; i < n; i++) setTimeout(() => sfx('slash', 0.3, 1.25), delay + i * 90);
   for (let i = 0; i < n; i++) {
     setTimeout(() => {
       const s = h('div', { cls: 'fxslashline small' });
