@@ -313,7 +313,8 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 .cs-poke .cs-img{animation:csPoke .45s var(--ease-spring) !important}
 @keyframes csPoke{0%{transform:translateY(0) scale(1)}35%{transform:translateY(4px) scale(1.12,0.9)}70%{transform:translateY(-8px) scale(.96,1.05)}100%{transform:translateY(0) scale(1)}}
 /* 戰鬥中的敵人立繪 */
-.unit .charsprite{margin:-4px auto 0;display:block;width:96px}
+.unit .charsprite{margin:-14px auto -6px;display:block;width:150px}
+.unit.foe .uava{min-width:150px}
 .unit .avatar{margin:0;width:56px;height:56px;font-size:22px}
 .unit.fxhit .cs-img{animation:csWiggle .3s ease-in-out infinite,fxhitflash .5s !important}
 @media (prefers-reduced-motion:reduce){
