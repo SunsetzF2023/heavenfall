@@ -358,13 +358,13 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
 @keyframes sceneIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 
 /* ===== 沉浸式戰場：角色站在場景裡，UI 變懸浮 HUD ===== */
-.battle .main{min-height:560px;display:flex;flex-direction:column}
+.battle .main{min-height:min(560px,86vh);display:flex;flex-direction:column}
 .unit.foe{
   background:none;border:none;box-shadow:none;backdrop-filter:none;
   padding:4px 10px;align-items:flex-end;margin-bottom:0;
 }
 .unit.foe .uava{min-width:0}
-.unit.foe .charsprite{width:230px;margin-bottom:-18px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.unit.foe .charsprite{width:min(230px,27vh);margin-bottom:-18px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
 .unit.foe .uinfo{
   flex:0 1 520px;padding-bottom:18px;
   display:flex;flex-direction:column;gap:5px;
