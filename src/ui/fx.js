@@ -306,7 +306,7 @@ export function fxMultiShot(side, delay = 0, n = 4) {
   if (!ok()) return;
   const p = unitPoint(side); if (!p) return;
   const L = fxLayer(); if (!L) return;
-    for (let i = 0; i < n; i++) setTimeout(() => sfx('slash', 0.3, 1.25), i * 90);
+    for (let i = 0; i < n; i++) setTimeout(() => sfx('slash', 0.3, 1.25), delay + i * 90);
   for (let i = 0; i < n; i++) {
     setTimeout(() => {
       const s = h('div', { cls: 'fxslashline small' });
