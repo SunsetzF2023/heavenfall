@@ -115,8 +115,9 @@ export function renderBattle() {
     btn(B.phase === 'enemy' ? '對方出牌中…' : '結束回合', endTurn, B.phase !== 'player', 'primary'),
     skills.map(s => btn(`技能・${s.name}（${s.text}）${G.skillCd[s.id] ? `［冷卻 ${G.skillCd[s.id]} 場］` : ''}`, () => useBattleSkill(s), !!G.skillCd[s.id] || B.phase !== 'player')));
   const logBox = h('div', { cls: 'box log' }, B.log.slice(-60).map(logLine));
+  const inBattle = !!document.querySelector('.battle');
   const sy = window.scrollY;
   show(h('div', { cls: 'battle' }, h('div', { cls: 'main' }, eBox, pBox, handBox, ctrl), h('div', { cls: 'side' }, logBox)));
-  if (sy > 0) window.scrollTo(0, sy);
+  if (inBattle && sy > 0) window.scrollTo(0, sy);
   logBox.scrollTop = logBox.scrollHeight;
 }
