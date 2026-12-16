@@ -17,3 +17,6 @@ export const addNotice = x => { notice += x; };
 
 export const hero = () => (G.gender === 'f' ? '小姑娘' : '小兄弟');
 export const render = () => S();
+
+/* 事件/設施治療統一入口：赤腳醫生學徒等治療倍率在這裡生效 */
+export const healPlayer = n => { G.hp = Math.min(G.maxHp, G.hp + Math.round(n * (G.healMult || 1))); };

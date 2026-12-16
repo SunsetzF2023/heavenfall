@@ -17,7 +17,7 @@ import { PERKS, addPerk, chooseCardScreen, gearPool, randomGear, randomPerk } fr
 
 const ok = done => [{ t: '收下', f: done }];
 const hurt = n => { G.hp = Math.max(1, G.hp - n); };
-const healHp = n => { G.hp = Math.min(G.maxHp, G.hp + n); };
+const healHp = n => { G.hp = Math.min(G.maxHp, G.hp + Math.round(n * (G.healMult || 1))); };
 const give = id => { G.deck.push(inst(id)); return CARDS[id]; };
 const cardLine = id => `【${CARDS[id].name}】${stars(CARDS[id])}〔${CARDS[id].type}〕${CARDS[id].text(false)}`;
 const fight = (key, name, kind, desc) => ({ name, kind, desc, go: done => startBattle(key, done) });

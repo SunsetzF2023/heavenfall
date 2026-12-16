@@ -4,7 +4,7 @@
 */
 import { inst, pick, R, shuffle } from './utils.js';
 import { CFG } from './config.js';
-import { addNotice, G, hero, notice, render, setNotice, setS } from './state.js';
+import { addNotice, G, healPlayer, hero, notice, render, setNotice, setS } from './state.js';
 import { CARDS, cardPool, cname, stars } from './cards/index.js';
 import { SKILLS } from './schools.js';
 import { btn, cardBox, h, para, say, show } from './ui/dom.js';
@@ -62,7 +62,7 @@ export const PAGES = {
   zhang: { name: '賣包子的張大哥', kind: '人物', desc: '熱氣騰騰的包子攤。', go: done => {
     const free = G.flags.beat_wangsan;
     eventScreen('賣包子的張大哥', [free ? `「${hero()}！聽說你把王三那潑皮收拾了？這籠包子算我的！」` : `「${hero()}要去求仙？仙人哪有包子實在，來一籠？」`], [
-      { t: free ? '收下包子（回復 4 生命）' : '買一籠肉包（5 銀兩，回復 4 生命）', dis: !free && G.gold < 5, f: () => { if (!free) G.gold -= 5; G.hp = Math.min(G.maxHp, G.hp + 4); done(); } },
+      { t: free ? '收下包子（回復 4 生命）' : '買一籠肉包（5 銀兩，回復 4 生命）', dis: !free && G.gold < 5, f: () => { if (!free) G.gold -= 5; healPlayer(4); done(); } },
       { t: '幫他看半天攤（道心 +1，獲得「熱包子」）', f: () => { addDao(1); G.deck.push(inst('baozi')); G.flags.helped_zhang = true; done(); } },
       { t: '離開', f: done },
     ], 'zhangdage');
@@ -84,8 +84,8 @@ export const PAGES = {
     { t: '離開', f: done },
   ]) },
   smith: { name: '鐵匠鋪', kind: '設施', desc: '老鐵匠能幫你把一招練得更純熟（升級卡）。', go: done => pickCardScreen('鐵匠鋪・升級', `升級一張牌（${G.smithCount ? `${G.smithCount * 5} 銀兩` : '第一次免費'}）`, () => G.deck.filter(c => !c.up), G.smithCount * 5, ci => { G.gold -= G.smithCount * 5; G.smithCount++; ci.up = true; setNotice(`升級了【${cname(ci)}】`); }, done) },
-  spring: { name: '山泉', kind: '設施', desc: '清涼的泉水。', go: done => eventScreen('山泉', ['泉水清冽，喝一口神清氣爽。'], [{ t: '喝幾口（回復 3 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 3); done(); } }, { t: '離開', f: done }], 'scene-spring') },
-  medicine: { name: '金瘡藥', kind: '寶物', desc: '路邊撿到的藥。', go: done => eventScreen('金瘡藥', ['一瓶沒開封的金瘡藥。'], [{ t: '用掉（回復 5 生命）', f: () => { G.hp = Math.min(G.maxHp, G.hp + 5); done(); } }, { t: '離開', f: done }], 'scene-herb') },
+  spring: { name: '山泉', kind: '設施', desc: '清涼的泉水。', go: done => eventScreen('山泉', ['泉水清冽，喝一口神清氣爽。'], [{ t: '喝幾口（回復 3 生命）', f: () => { healPlayer(3); done(); } }, { t: '離開', f: done }], 'scene-spring') },
+  medicine: { name: '金瘡藥', kind: '寶物', desc: '路邊撿到的藥。', go: done => eventScreen('金瘡藥', ['一瓶沒開封的金瘡藥。'], [{ t: '用掉（回復 5 生命）', f: () => { healPlayer(5); done(); } }, { t: '離開', f: done }], 'scene-herb') },
   bundle: { name: '包袱', kind: '寶物', desc: '不知誰落下的包袱。', go: done => {
     const ids = pick(cardPool(), 3);
     eventScreen('包袱', ['裡面有幾本手抄的拳譜。'], ids.map(id => ({ t: `【${CARDS[id].name}】${stars(CARDS[id])}〔${CARDS[id].type}〕${CARDS[id].text(false)}`, f: () => { G.deck.push(inst(id)); done(); } })).concat([{ t: '都不要，拿走裡面的 6 銀兩', f: () => { G.gold += 6; done(); } }]), 'scene-bundle');
