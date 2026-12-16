@@ -399,3 +399,36 @@ button.primary:hover:not(:disabled){background:linear-gradient(180deg,#ab7636,#7
   .unit.foe .charsprite{width:150px}
   .battle .main{min-height:0}
 }
+
+/* ===== 全屏沉浸：戰場背景鋪滿整個戰鬥頁，不再有畫框外的黑牆 ===== */
+.battle{
+  position:relative;
+  width:100vw;margin:-14px 0 0 calc(50% - 50vw);
+  padding:14px max(16px, calc((100vw - 1088px)/2));
+  box-sizing:border-box;
+  background:url('./assets/bg-battle.webp') center 25%/cover no-repeat fixed;
+  min-height:calc(100vh - 60px);
+}
+.battle::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,8,6,.45) 0%,rgba(10,8,6,.25) 35%,rgba(10,8,6,.68) 100%);
+}
+.battle>*{position:relative;z-index:1}
+/* 主戰場不再自己重複背景，融為一體 */
+.battle .main{
+  background:none;border-radius:0;box-shadow:none;padding:4px 8px;
+}
+.battle .main::before{display:none}
+/* 戰報：浮在場景上的半透明玻璃板 */
+.battle .side{position:relative}
+.battle .log{
+  background:rgba(12,9,7,.58);backdrop-filter:blur(8px);
+  border:1px solid rgba(232,195,122,.14);border-radius:12px;
+  padding:10px 12px;max-height:76vh;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+}
+/* 頂部狀態條也融入場景 */
+.sbar{
+  background:rgba(10,8,6,.55);backdrop-filter:blur(8px);
+  border-radius:10px;border:1px solid rgba(255,255,255,.06);
+}
